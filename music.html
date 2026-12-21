@@ -7,8 +7,8 @@
 <link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
-<script src="https://unpkg.com/butterchurn@2.6.7/lib/butterchurn.min.js" defer></script>
-<script src="https://unpkg.com/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js" defer></script>
+<script src="https://unpkg.com/butterchurn@2.6.7/lib/butterchurn.min.js"></script>
+<script src="https://unpkg.com/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js"></script>
 <style>
   html, body {
     height: 100%;
@@ -26,7 +26,6 @@
     z-index: 100;
   }
 
-  /* Full-screen drag layer matching video.html */
   #player-stage {
     position: fixed;
     inset: 0;
@@ -41,7 +40,7 @@
     }
   }
 
-  /* Exact same beveled window chrome as video.html */
+  /* Shared Winamp window chrome matching video.html */
   .wa-window {
     position: absolute;
     background: #232536;
@@ -109,6 +108,7 @@
     padding: 3px 6px;
     cursor: pointer;
     line-height: 1;
+    border-radius: 0;
   }
 
   .wa-btn:active,
@@ -207,28 +207,39 @@
     appearance: none;
     width: 100%;
     height: 5px;
-    background: #0e0f17;
-    border: 1px solid #4d5370;
+    background: #0a0b12;
+    border-top: 1px solid #000;
+    border-left: 1px solid #000;
+    border-right: 1px solid #4d5370;
+    border-bottom: 1px solid #4d5370;
     outline: none;
     cursor: pointer;
     margin: 0;
+    border-radius: 0;
   }
 
   .wa-slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 9px;
+    width: 10px;
     height: 11px;
-    background: linear-gradient(to bottom, #d4d7e3, #7c829c);
-    border: 1px solid #111;
+    background: linear-gradient(to bottom, #e1e3ed 0%, #8f95ad 60%, #5c627a 100%);
+    border-top: 1px solid #fff;
+    border-left: 1px solid #fff;
+    border-right: 1px solid #12131c;
+    border-bottom: 1px solid #12131c;
+    border-radius: 0;
     cursor: pointer;
   }
 
   .wa-slider::-moz-range-thumb {
-    width: 9px;
+    width: 10px;
     height: 11px;
-    background: linear-gradient(to bottom, #d4d7e3, #7c829c);
-    border: 1px solid #111;
+    background: linear-gradient(to bottom, #e1e3ed 0%, #8f95ad 60%, #5c627a 100%);
+    border-top: 1px solid #fff;
+    border-left: 1px solid #fff;
+    border-right: 1px solid #12131c;
+    border-bottom: 1px solid #12131c;
     border-radius: 0;
     cursor: pointer;
   }
@@ -250,7 +261,7 @@
     gap: 2px;
   }
 
-  /* ── 2. EQUALIZER WINDOW (275 x 116) ── */
+  /* ── 2. RETRO PIXEL EQUALIZER WINDOW (275 x 116) ── */
   #wa-eq-window {
     width: 275px;
     height: 116px;
@@ -275,11 +286,15 @@
   .wa-eq-select {
     background: #000;
     color: #1bff1b;
-    border: 1px solid #5a6180;
+    border-top: 1px solid #0e0f17;
+    border-left: 1px solid #0e0f17;
+    border-right: 1px solid #5a6180;
+    border-bottom: 1px solid #5a6180;
     font-family: 'Lucida Console', 'Consolas', monospace;
     font-size: 8.5px;
-    padding: 1px 4px;
+    padding: 2px 4px;
     cursor: pointer;
+    border-radius: 0;
   }
 
   .wa-eq-sliders {
@@ -287,43 +302,122 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2px;
-    padding: 2px 3px 0;
-    background: #141621;
-    border-top: 1px solid #0e0f17;
-    border-left: 1px solid #0e0f17;
+    gap: 1px;
+    padding: 3px 4px 2px;
+    background: #0d0f18;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.08)),
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(255, 255, 255, 0.04) 3px,
+        rgba(255, 255, 255, 0.04) 4px
+      );
+    background-size: 100% 1px, 100% 100%;
+    background-position: center 42%, center center;
+    background-repeat: no-repeat, repeat;
+    border-top: 1px solid #000;
+    border-left: 1px solid #000;
     border-right: 1px solid #5a6180;
     border-bottom: 1px solid #5a6180;
+    position: relative;
   }
 
   .wa-eq-band {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    justify-content: space-between;
+    gap: 3px;
     width: 19px;
+    height: 100%;
   }
 
   .wa-eq-band.preamp {
-    border-right: 1px solid #353952;
+    border-right: 1px solid #2e334a;
     padding-right: 4px;
     margin-right: 2px;
     width: 24px;
   }
 
-  .wa-eq-band input[type="range"] {
-    -webkit-appearance: slider-vertical;
-    writing-mode: bt-lr;
-    width: 12px;
+  /* Custom sharp square vertical Winamp faders */
+  .wa-fader-wrap {
+    position: relative;
+    width: 14px;
     height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wa-fader-track {
+    position: absolute;
+    width: 4px;
+    height: 46px;
+    background: linear-gradient(
+      to bottom,
+      #b5332a 0%,
+      #d6a12f 42%,
+      #3b8f3b 50%,
+      #d6a12f 58%,
+      #b5332a 100%
+    );
+    border-top: 1px solid #000;
+    border-left: 1px solid #000;
+    border-right: 1px solid #3c425e;
+    border-bottom: 1px solid #3c425e;
+    box-sizing: border-box;
+    opacity: 0.72;
+  }
+
+  .wa-fader-input {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    z-index: 2;
+    width: 48px;
+    height: 14px;
+    transform: rotate(-90deg);
+    background: transparent;
     cursor: pointer;
-    accent-color: #d9a73e;
+    margin: 0;
+  }
+
+  .wa-fader-input::-webkit-slider-runnable-track {
+    height: 14px;
+    background: transparent;
+  }
+
+  .wa-fader-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 9px;
+    height: 13px;
+    margin-top: 0.5px;
+    background:
+      linear-gradient(to bottom, #e2e5ef 0%, #999fb8 55%, #5c627a 100%);
+    border-top: 1px solid #ffffff;
+    border-left: 1px solid #11131c;
+    border-right: 1px solid #11131c;
+    border-bottom: 1px solid #ffffff;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 1px #444a63;
+  }
+
+  .wa-fader-input::-moz-range-thumb {
+    width: 9px;
+    height: 13px;
+    background: linear-gradient(to bottom, #e2e5ef 0%, #999fb8 55%, #5c627a 100%);
+    border: 1px solid #11131c;
+    border-radius: 0;
   }
 
   .wa-eq-band span {
     font-family: 'Lucida Console', 'Consolas', monospace;
     font-size: 7px;
-    color: #b7bcd1;
+    color: #9ba1bd;
+    letter-spacing: -0.2px;
     line-height: 1;
   }
 
@@ -409,7 +503,7 @@
     flex-shrink: 0;
   }
 
-  /* ── 4. VISUALIZER WINDOW (615 x 464 — exact match to video.html) ── */
+  /* ── 4. MILKDROP VISUALIZER WINDOW (615 x 464) ── */
   #wa-vis-window {
     width: 615px;
     height: 464px;
@@ -439,7 +533,7 @@
   .wa-preset-drawer {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.88);
+    background: rgba(0, 0, 0, 0.9);
     overflow-y: auto;
     padding: 6px;
     display: none;
@@ -475,7 +569,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
     padding: 0 5px 5px;
     flex-shrink: 0;
   }
@@ -633,31 +727,25 @@
     </div>
   </div>
 
-  <!-- 4. Visualizer (Milkdrop + Spectrum + Waveform, ZERO text overlay) -->
+  <!-- 4. Milkdrop Only (ZERO text overlay) -->
   <div class="wa-window" id="wa-vis-window">
     <div class="wa-titlebar">
       <div class="wa-title-bars"></div>
-      <span class="wa-title-text">Visualizer</span>
+      <span class="wa-title-text">Milkdrop</span>
       <div class="wa-title-bars"></div>
     </div>
     <div class="wa-vis-screen" id="wa-vis-screen">
       <canvas id="vis-milkdrop"></canvas>
-      <canvas id="vis-simple" style="display:none;"></canvas>
       <div class="wa-preset-drawer" id="wa-preset-drawer"></div>
     </div>
     <div class="wa-vis-controls">
       <div class="wa-vis-group">
-        <button class="wa-btn active" data-mode="milkdrop">MILKDROP</button>
-        <button class="wa-btn" data-mode="spectrum">BARS</button>
-        <button class="wa-btn" data-mode="wave">WAVE</button>
-      </div>
-      <div class="wa-vis-name" id="wa-vis-name">Milkdrop Ready</div>
-      <div class="wa-vis-group" id="wa-md-controls">
         <button class="wa-btn" id="md-prev" title="Previous preset">«</button>
         <button class="wa-btn" id="md-list" title="Preset list">LIST</button>
         <button class="wa-btn" id="md-next" title="Next preset">»</button>
-        <button class="wa-btn" id="vis-fs" title="Fullscreen">⛶</button>
       </div>
+      <div class="wa-vis-name" id="wa-vis-name">Press Play to start Milkdrop</div>
+      <button class="wa-btn" id="vis-fs" title="Fullscreen">⛶</button>
     </div>
   </div>
 </div>
@@ -686,7 +774,6 @@
     { title: "Dusk to Dawn (Instrumental)", url: "https://archive.org/download/sunset-drive-music/dusk%20to%20dawn(instrumental).mp3", dur: 0 },
   ];
 
-  // Format seconds -> MM:SS
   function fmt(sec) {
     if (!sec || !isFinite(sec)) return "--:--";
     const m = Math.floor(sec / 60);
@@ -694,10 +781,10 @@
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
   }
 
-  // Audio Element + Web Audio Graph
+  // Fast streaming Audio element
   const audio = new Audio();
   audio.crossOrigin = "anonymous";
-  audio.preload = "metadata";
+  audio.preload = "auto";
   audio.volume = 0.9;
 
   const eqFreqs = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000];
@@ -717,25 +804,36 @@
   let analyser = null;
   let eqEnabled = true;
 
-  // Butterchurn state
+  // Milkdrop state
   let visualizer = null;
   let presetEntries = [];
   let presetIndex = 0;
-  let visMode = "milkdrop"; // "milkdrop" | "spectrum" | "wave"
   let milkdropReady = false;
 
-  // Build EQ UI
+  // Build Retro Pixel EQ Faders
   const eqContainer = document.getElementById("eq-sliders");
   const preampWrap = document.createElement("div");
   preampWrap.className = "wa-eq-band preamp";
-  preampWrap.innerHTML = `<input type="range" id="eq-preamp" min="-12" max="12" step="0.5" value="0"><span>PRE</span>`;
+  preampWrap.innerHTML = `
+    <div class="wa-fader-wrap">
+      <div class="wa-fader-track"></div>
+      <input type="range" class="wa-fader-input" id="eq-preamp" min="-12" max="12" step="0.5" value="0">
+    </div>
+    <span>PRE</span>
+  `;
   eqContainer.appendChild(preampWrap);
 
   const bandInputs = [];
   eqFreqs.forEach((freq, i) => {
     const wrap = document.createElement("div");
     wrap.className = "wa-eq-band";
-    wrap.innerHTML = `<input type="range" min="-12" max="12" step="0.5" value="0" data-band="${i}"><span>${eqLabels[i]}</span>`;
+    wrap.innerHTML = `
+      <div class="wa-fader-wrap">
+        <div class="wa-fader-track"></div>
+        <input type="range" class="wa-fader-input" min="-12" max="12" step="0.5" value="0" data-band="${i}">
+      </div>
+      <span>${eqLabels[i]}</span>
+    `;
     eqContainer.appendChild(wrap);
     const input = wrap.querySelector("input");
     bandInputs.push(input);
@@ -813,7 +911,7 @@
     initMilkdrop();
   }
 
-  // Build Playlist
+  // Playlist + LCD state
   const playlistEl = document.getElementById("wa-playlist");
   const lcd = document.getElementById("wa-lcd");
   const timerEl = document.getElementById("wa-timer");
@@ -822,6 +920,10 @@
   let currentIndex = 0;
   let shuffle = false;
   let repeat = false;
+
+  function showTrackTitle() {
+    lcd.textContent = `${currentIndex + 1}. Sunset Drive - ${tracks[currentIndex].title}`;
+  }
 
   function renderPlaylist() {
     playlistEl.innerHTML = "";
@@ -844,7 +946,7 @@
     currentIndex = (index + tracks.length) % tracks.length;
     const t = tracks[currentIndex];
     audio.src = t.url;
-    lcd.textContent = `${currentIndex + 1}. Sunset Drive - ${t.title}`;
+    audio.load();
     timerEl.textContent = "00:00";
     seekEl.value = 0;
 
@@ -853,10 +955,21 @@
     });
 
     if (autoplay) {
+      lcd.textContent = `LOADING: ${t.title}...`;
       ensureAudioGraph();
-      audio.play().catch(() => {});
+      audio.play().catch(() => showTrackTitle());
+    } else {
+      showTrackTitle();
     }
   }
+
+  audio.addEventListener("waiting", () => {
+    lcd.textContent = `BUFFERING: ${tracks[currentIndex].title}...`;
+  });
+  audio.addEventListener("playing", showTrackTitle);
+  audio.addEventListener("canplay", () => {
+    if (!audio.paused) showTrackTitle();
+  });
 
   function nextTrack() {
     if (shuffle) {
@@ -898,8 +1011,8 @@
 
   document.getElementById("btn-play").addEventListener("click", () => {
     ensureAudioGraph();
-    if (!audio.src) loadTrack(currentIndex, true);
-    else audio.play().catch(() => {});
+    lcd.textContent = `LOADING: ${tracks[currentIndex].title}...`;
+    audio.play().then(showTrackTitle).catch(() => showTrackTitle());
   });
 
   document.getElementById("btn-pause").addEventListener("click", () => audio.pause());
@@ -908,6 +1021,7 @@
     audio.currentTime = 0;
     timerEl.textContent = "00:00";
     seekEl.value = 0;
+    showTrackTitle();
   });
   document.getElementById("btn-prev").addEventListener("click", () => loadTrack(currentIndex - 1, true));
   document.getElementById("btn-next").addEventListener("click", nextTrack);
@@ -921,58 +1035,48 @@
     e.currentTarget.classList.toggle("active", repeat);
   });
 
-  // ── Visualizer Setup (Milkdrop + Bars + Wave, NO text overlay) ──
+  // ── Milkdrop Only Setup (ZERO text overlay) ──
   const mdCanvas = document.getElementById("vis-milkdrop");
-  const simpleCanvas = document.getElementById("vis-simple");
   const miniCanvas = document.getElementById("mini-canvas");
   const visScreen = document.getElementById("wa-vis-screen");
   const visName = document.getElementById("wa-vis-name");
   const presetDrawer = document.getElementById("wa-preset-drawer");
-  const mdControls = document.getElementById("wa-md-controls");
-
-  const sCtx = simpleCanvas.getContext("2d");
   const mCtx = miniCanvas.getContext("2d");
   const freqData = new Uint8Array(128);
-  const timeData = new Uint8Array(128);
-  const peaks = new Array(32).fill(0);
 
   function resizeCanvases() {
     const w = Math.max(100, visScreen.clientWidth);
     const h = Math.max(100, visScreen.clientHeight);
     mdCanvas.width = w;
     mdCanvas.height = h;
-    simpleCanvas.width = w;
-    simpleCanvas.height = h;
     if (visualizer) visualizer.setRendererSize(w, h);
   }
 
   function initMilkdrop() {
     if (milkdropReady) return;
-    try {
-      const bc = window.butterchurn?.default || window.butterchurn;
-      const bp = window.butterchurnPresets?.default || window.butterchurnPresets;
-      if (!bc || !bp) throw new Error("Butterchurn not loaded");
-
-      const presets = bp.getPresets();
-      presetEntries = Object.entries(presets);
-      if (!presetEntries.length) throw new Error("No presets");
-
-      resizeCanvases();
-      visualizer = bc.createVisualizer(audioCtx, mdCanvas, {
-        width: mdCanvas.width,
-        height: mdCanvas.height,
-        pixelRatio: window.devicePixelRatio || 1,
-      });
-      visualizer.connectAudio(analyser);
-
-      presetIndex = Math.floor(Math.random() * presetEntries.length);
-      loadPreset(presetIndex, 0.0);
-      buildPresetDrawer();
-      milkdropReady = true;
-    } catch (err) {
-      visName.textContent = "Bars Mode";
-      setVisMode("spectrum");
+    const bc = window.butterchurn?.default || window.butterchurn;
+    const bp = window.butterchurnPresets?.default || window.butterchurnPresets;
+    if (!bc || !bp) {
+      visName.textContent = "Milkdrop unavailable on this browser";
+      return;
     }
+
+    const presets = bp.getPresets();
+    presetEntries = Object.entries(presets);
+    if (!presetEntries.length) return;
+
+    resizeCanvases();
+    visualizer = bc.createVisualizer(audioCtx, mdCanvas, {
+      width: mdCanvas.width,
+      height: mdCanvas.height,
+      pixelRatio: window.devicePixelRatio || 1,
+    });
+    visualizer.connectAudio(analyser);
+
+    presetIndex = Math.floor(Math.random() * presetEntries.length);
+    loadPreset(presetIndex, 0.0);
+    buildPresetDrawer();
+    milkdropReady = true;
   }
 
   function buildPresetDrawer() {
@@ -993,35 +1097,13 @@
     if (!visualizer || !presetEntries.length) return;
     presetIndex = (index + presetEntries.length) % presetEntries.length;
     const [name, preset] = presetEntries[presetIndex];
-    visualizer.loadPreset(preset, blend); // NOTE: NO launchSongTitleAnim() = zero text overlay!
+    visualizer.loadPreset(preset, blend); // NO launchSongTitleAnim = zero text overlay!
     visName.textContent = name;
     document.querySelectorAll(".wa-preset-item").forEach((el, i) => {
       el.classList.toggle("active", i === presetIndex);
     });
   }
 
-  function setVisMode(mode) {
-    visMode = mode;
-    document.querySelectorAll("[data-mode]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.mode === mode);
-    });
-    const isMd = mode === "milkdrop";
-    mdCanvas.style.display = isMd ? "block" : "none";
-    simpleCanvas.style.display = isMd ? "none" : "block";
-    document.getElementById("md-prev").style.display = isMd ? "" : "none";
-    document.getElementById("md-list").style.display = isMd ? "" : "none";
-    document.getElementById("md-next").style.display = isMd ? "" : "none";
-    presetDrawer.classList.remove("open");
-    if (isMd) {
-      visName.textContent = presetEntries[presetIndex]?.[0] || "Milkdrop Ready";
-    } else {
-      visName.textContent = mode === "spectrum" ? "Spectrum Analyzer" : "Oscilloscope";
-    }
-  }
-
-  document.querySelectorAll("[data-mode]").forEach((btn) => {
-    btn.addEventListener("click", () => setVisMode(btn.dataset.mode));
-  });
   document.getElementById("md-prev").addEventListener("click", () => loadPreset(presetIndex - 1));
   document.getElementById("md-next").addEventListener("click", () => loadPreset(presetIndex + 1));
   document.getElementById("md-list").addEventListener("click", () => {
@@ -1040,20 +1122,16 @@
     if (!presetDrawer.contains(e.target)) toggleFullscreen();
   });
 
-  // Main Animation Loop
+  // Render Loop
   function draw() {
     requestAnimationFrame(draw);
 
-    if (analyser) {
-      analyser.getByteFrequencyData(freqData);
-      analyser.getByteTimeDomainData(timeData);
-    }
+    if (analyser) analyser.getByteFrequencyData(freqData);
 
-    // Mini scope inside Audio Player
+    // Mini LED scope in Audio Player
     mCtx.fillStyle = "#000";
     mCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
-    const miniBars = 14;
-    for (let i = 0; i < miniBars; i++) {
+    for (let i = 0; i < 14; i++) {
       const val = analyser ? freqData[i * 4] / 255 : 0;
       const bh = Math.round(val * 26);
       const x = 3 + i * 5;
@@ -1061,55 +1139,7 @@
       mCtx.fillRect(x, 38 - bh, 3, bh);
     }
 
-    // Main Visualizer
-    if (visMode === "milkdrop") {
-      if (visualizer && milkdropReady) visualizer.render();
-    } else if (visMode === "spectrum") {
-      const w = simpleCanvas.width;
-      const h = simpleCanvas.height;
-      sCtx.fillStyle = "#000";
-      sCtx.fillRect(0, 0, w, h);
-
-      const barCount = 32;
-      const gap = 4;
-      const barW = (w - gap * (barCount + 1)) / barCount;
-      for (let i = 0; i < barCount; i++) {
-        const val = analyser ? freqData[Math.floor(i * 2.2)] / 255 : 0;
-        const barH = val * (h - 24);
-        if (barH > peaks[i]) peaks[i] = barH;
-        else peaks[i] = Math.max(0, peaks[i] - 1.8);
-
-        const x = gap + i * (barW + gap);
-        const segH = 6;
-        const segGap = 2;
-        const segs = Math.floor(barH / (segH + segGap));
-        for (let s = 0; s < segs; s++) {
-          const y = h - 10 - (s + 1) * (segH + segGap);
-          const pct = y / h;
-          sCtx.fillStyle = pct < 0.28 ? "#ff3b3b" : pct < 0.52 ? "#ffd400" : "#1bff1b";
-          sCtx.fillRect(x, y, barW, segH);
-        }
-        // Peak dot
-        sCtx.fillStyle = "#fff";
-        sCtx.fillRect(x, h - 12 - peaks[i], barW, 2);
-      }
-    } else if (visMode === "wave") {
-      const w = simpleCanvas.width;
-      const h = simpleCanvas.height;
-      sCtx.fillStyle = "rgba(0, 0, 0, 0.35)";
-      sCtx.fillRect(0, 0, w, h);
-      sCtx.strokeStyle = "#1bff1b";
-      sCtx.lineWidth = 2.5;
-      sCtx.beginPath();
-      const slice = w / timeData.length;
-      for (let i = 0; i < timeData.length; i++) {
-        const v = analyser ? timeData[i] / 128.0 : 1.0;
-        const y = (v * h) / 2;
-        if (i === 0) sCtx.moveTo(0, y);
-        else sCtx.lineTo(i * slice, y);
-      }
-      sCtx.stroke();
-    }
+    if (visualizer && milkdropReady) visualizer.render();
   }
 
   // Exact same centering math as video.html (890 x 464 total)
@@ -1181,5 +1211,7 @@
   window.addEventListener("resize", positionWindows);
   requestAnimationFrame(draw);
 </script>
+</body>
+</html>
 </body>
 </html>
