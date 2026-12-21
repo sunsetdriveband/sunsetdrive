@@ -7,8 +7,87 @@
 <link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+<style>
+  /* Full-page Winamp desktop stage */
+  .winamp-stage {
+    position: relative;
+    width: 100%;
+    min-height: 78vh;
+    margin: 20px auto 0;
+    padding: 18px 20px 30px;
+    box-sizing: border-box;
+  }
+
+  /* Classic desktop album icons along the left side */
+  .album-icons {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 96px;
+  }
+
+  .album-icon {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    padding: 6px 4px;
+    cursor: pointer;
+    text-align: center;
+    color: white;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.25;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .album-icon img {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 2px solid rgba(255, 255, 255, 0.75);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    display: block;
+    margin: 0 auto 6px;
+  }
+
+  .album-icon:hover,
+  .album-icon.active {
+    background: rgba(0, 0, 128, 0.38);
+    border-color: rgba(255, 255, 255, 0.65);
+  }
+
+  #webamp-app {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 768px) {
+    .winamp-stage {
+      min-height: auto;
+      padding: 12px 10px 24px;
+    }
+    .album-icons {
+      flex-direction: row;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-bottom: 16px;
+    }
+    #webamp-app {
+      position: relative;
+      min-height: 460px;
+    }
+  }
+</style>
 </head>
 <body>
+
 <nav class="navbar">
   <div class="nav-links">
     <a href="index.html">Home</a>
@@ -19,61 +98,93 @@
   </div>
 </nav>
 
-<section class="music-section" style="max-width: 900px; min-height: 460px;">
-  <div id="webamp-app" style="width: 100%; min-height: 420px; position: relative;"></div>
-</section>
+<main class="winamp-stage">
+  <!-- Album cover icons (click to load that release into Winamp) -->
+  <div class="album-icons" id="album-icons">
+    <button class="album-icon active" data-album="album1" title="Load Album 1 into Winamp">
+      <img src="images/album1.jpg" alt="Dog Days">
+      <span>Dog Days</span>
+    </button>
+    <button class="album-icon" data-album="album2" title="Load Album 2 into Winamp">
+      <img src="images/album2.jpg" alt="Eclipse">
+      <span>Eclipse</span>
+    </button>
+    <button class="album-icon" data-album="album3" title="Load Album 3 into Winamp">
+      <img src="images/album3.jpg" alt="Live at the K">
+      <span>Live at the K</span>
+    </button>
+    <button class="album-icon" data-album="album4" title="Load Album 4 into Winamp">
+      <img src="images/album4.jpg" alt="Singles">
+      <span>Singles</span>
+    </button>
+  </div>
+
+  <!-- Full-page Webamp + Milkdrop mount -->
+  <div id="webamp-app"></div>
+</main>
 
 <script type="module">
   import Webamp from "https://unpkg.com/webamp@^2/butterchurn";
 
+  // Swap these MP3 paths to match your real audio/ filenames
+  const albums = {
+    album1: [
+      { metaData: { artist: "Sunset Drive", title: "What People Do" }, url: "audio/what-people-do.mp3" },
+      { metaData: { artist: "Sunset Drive", title: "Lost My Left Eye" }, url: "audio/lost-my-left-eye.mp3" },
+      { metaData: { artist: "Sunset Drive", title: "Something to Say" }, url: "audio/something-to-say.mp3" },
+    ],
+    album2: [
+      { metaData: { artist: "Sunset Drive", title: "Road Trip (Eclipse Live)" }, url: "audio/road-trip.mp3" },
+      { metaData: { artist: "Sunset Drive", title: "New Morning Problems (Live)" }, url: "audio/new-morning-problems.mp3" },
+    ],
+    album3: [
+      { metaData: { artist: "Sunset Drive", title: "The Chicken (Live at the K)" }, url: "audio/the-chicken.mp3" },
+      { metaData: { artist: "Sunset Drive", title: "Fire on the Mountain (Live)" }, url: "audio/fire-on-the-mountain.mp3" },
+    ],
+    album4: [
+      { metaData: { artist: "Sunset Drive", title: "Denver Train (Live)" }, url: "audio/denver-train.mp3" },
+      { metaData: { artist: "Sunset Drive", title: "Dusk to Dawn" }, url: "audio/dusk-to-dawn.mp3" },
+    ],
+  };
+
   const container = document.getElementById("webamp-app");
+  const isMobile = window.innerWidth < 768;
+
+  // Position Winamp stack + wide Milkdrop side-by-side on desktop
+  const centerX = isMobile ? Math.max(0, (window.innerWidth - 275) / 2) : Math.max(120, Math.round((window.innerWidth - 780) / 2));
+  const topY = isMobile ? 0 : 40;
 
   const webamp = new Webamp({
-    initialTracks: [
-      {
-        metaData: { artist: "Sunset Drive", title: "What People Do" },
-        url: "audio/what-people-do.mp3",
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Lost My Left Eye" },
-        url: "audio/lost-my-left-eye.mp3",
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Something to Say" },
-        url: "audio/something-to-say.mp3",
-      },
-    ],
+    initialTracks: albums.album1,
     __initialWindowLayout: {
-      main: { position: { x: 40, y: 20 } },
-      equalizer: { position: { x: 40, y: 136 } },
-      playlist: { position: { x: 40, y: 252 } },
-      milkdrop: { position: { x: 315, y: 20 }, size: { extraHeight: 200, extraWidth: 250 } },
+      main:      { position: { x: centerX, y: topY } },
+      equalizer: { position: { x: centerX, y: topY + 116 } },
+      playlist:  { position: { x: centerX, y: topY + 232 } },
+      milkdrop: isMobile
+        ? { position: { x: centerX, y: topY + 348 }, size: { extraHeight: 80, extraWidth: 0 } }
+        : { position: { x: centerX + 275, y: topY }, size: { extraHeight: 232, extraWidth: 230 } },
     },
     enableMediaSession: true,
   });
 
-  webamp.renderInto(container);
+  await webamp.renderInto(container);
+
+  // Wire desktop album icons to swap playlists in Winamp
+  document.querySelectorAll(".album-icon").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.album;
+      if (!albums[key]) return;
+      document.querySelectorAll(".album-icon").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (typeof webamp.setTracksToPlay === "function") {
+        webamp.setTracksToPlay(albums[key]);
+      } else if (typeof webamp.setTracks === "function") {
+        webamp.setTracks(albums[key]);
+        webamp.play();
+      }
+    });
+  });
 </script>
-
-<section class="discography">
-  <div class="album-grid">
-    <a href="https://music.youtube.com/playlist?list=OLAK5uy_mIIYyqcML8hyXp1VFgUt5bSEhrt0tNddA&si=0e6RHHehQGnZ-bKq">
-      <img src="images/album1.jpg" alt="Album 1">
-    </a>
-
-    <a href="https://music.youtube.com/playlist?list=OLAK5uy_mpjx-iBJsL544X1-xuwjpYqQmB97L3Db4&si=IMIXavdLKf8-hYef">
-      <img src="images/album2.jpg" alt="Album 2">
-    </a>
-
-    <a href="https://music.youtube.com/playlist?list=OLAK5uy_lgBfHWbHRnxfVQGzV5xIqnbmsS_dPvjJI&si=CymTUREsd4jvVFEQ">
-      <img src="images/album3.jpg" alt="Album 3">
-    </a>
-
-    <a href="https://music.youtube.com/playlist?list=OLAK5uy_lU85751JPaO6GZHhZ8FecC5lCk6AEKFhU&si=F50k6o8nhuP1_iVD">
-      <img src="images/album4.jpg" alt="Album 4">
-    </a>
-  </div>
-</section>
 
 <footer class="site-footer">
   <div class="footer-content">
