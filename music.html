@@ -20,11 +20,55 @@
   </div>
 </nav>
   
-  <section class="music-section">
-  
-  <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/artist/33ZhJd01qC44bqepmakjbX?utm_source=generator&theme=0" 
-  width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+  <section class="music-section" style="max-width: 900px; min-height: 460px;">
+  <div id="webamp-app" style="width: 100%; min-height: 420px; position: relative;"></div>
 </section>
+
+<script type="module">
+  import Webamp from "https://unpkg.com/webamp@2/built/webamp.bundle.min.js";
+  import butterchurn from "https://unpkg.com/butterchurn@2.6.7/lib/butterchurn.min.js";
+  import butterchurnPresets from "https://unpkg.com/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js";
+
+  const container = document.getElementById("webamp-app");
+
+  const webamp = new Webamp({
+    initialTracks: [
+      {
+        metaData: { artist: "Sunset Drive", title: "What People Do" },
+        url: "audio/what-people-do.mp3",
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Lost My Left Eye" },
+        url: "audio/lost-my-left-eye.mp3",
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Something to Say" },
+        url: "audio/something-to-say.mp3",
+      },
+    ],
+    __butterchurnOptions: {
+      importButterchurn: () => Promise.resolve(butterchurn),
+      getPresets: () => {
+        const presets = butterchurnPresets.getPresets();
+        return Object.keys(presets).map((name) => ({
+          name,
+          butterchurnOpen: true,
+          preset: presets[name],
+        }));
+      },
+      butterchurnOpen: true,
+    },
+    __initialWindowLayout: {
+      main: { position: { x: 40, y: 20 } },
+      equalizer: { position: { x: 40, y: 136 } },
+      playlist: { position: { x: 40, y: 252 } },
+      milkdrop: { position: { x: 315, y: 20 }, size: { extraHeight: 200, extraWidth: 250 } },
+    },
+    enableMediaSession: true,
+  });
+
+  webamp.renderInto(container);
+</script>
 
 <section class="discography">
 
