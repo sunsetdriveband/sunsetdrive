@@ -716,3 +716,14 @@ a[href="http"] {
     cursor: pointer;
     line-height: 1.25;
   }
+
+@media (min-width: 1260px) and (min-height: 760px) {
+    #webamp-app {
+      zoom: 1.35;
+      image-rendering: pixelated;
+    }
+
+    #webamp-app canvas {
+      image-rendering: auto;
+    }
+  }
