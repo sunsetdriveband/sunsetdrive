@@ -80,7 +80,7 @@ function openModal(el) {
     ? `<div class="ticket-btn-wrap">
          <a href="${link}" target="_blank" rel="noopener noreferrer" class="buy-ticket-btn">Buy Tickets</a>
        </div>`
-    : `<p style="text-align:center; opacity:0.65; margin-top:10px;"><em>Tickets / details TBA</em></p>`;
+    : `<p style="text-align:center; opacity:0.65; margin-top:10px;"><em>Tickets TBA</em></p>`;
 
   content.innerHTML = `
     <h2>${date}</h2>
