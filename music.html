@@ -5,7 +5,6 @@
 <title>Sunset Drive - Music</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
 </head>
@@ -19,15 +18,13 @@
     <a href="booking.html" class="cta">Booking</a>
   </div>
 </nav>
-  
-  <section class="music-section" style="max-width: 900px; min-height: 460px;">
+
+<section class="music-section" style="max-width: 900px; min-height: 460px;">
   <div id="webamp-app" style="width: 100%; min-height: 420px; position: relative;"></div>
 </section>
 
 <script type="module">
-  import Webamp from "https://unpkg.com/webamp@2/built/webamp.bundle.min.js";
-  import butterchurn from "https://unpkg.com/butterchurn@2.6.7/lib/butterchurn.min.js";
-  import butterchurnPresets from "https://unpkg.com/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js";
+  import Webamp from "https://unpkg.com/webamp@^2/butterchurn";
 
   const container = document.getElementById("webamp-app");
 
@@ -46,18 +43,6 @@
         url: "audio/something-to-say.mp3",
       },
     ],
-    __butterchurnOptions: {
-      importButterchurn: () => Promise.resolve(butterchurn),
-      getPresets: () => {
-        const presets = butterchurnPresets.getPresets();
-        return Object.keys(presets).map((name) => ({
-          name,
-          butterchurnOpen: true,
-          preset: presets[name],
-        }));
-      },
-      butterchurnOpen: true,
-    },
     __initialWindowLayout: {
       main: { position: { x: 40, y: 20 } },
       equalizer: { position: { x: 40, y: 136 } },
@@ -71,13 +56,12 @@
 </script>
 
 <section class="discography">
-
   <div class="album-grid">
     <a href="https://music.youtube.com/playlist?list=OLAK5uy_mIIYyqcML8hyXp1VFgUt5bSEhrt0tNddA&si=0e6RHHehQGnZ-bKq">
       <img src="images/album1.jpg" alt="Album 1">
     </a>
 
-    <a href="https://music.youtube.com/playlist?list=OLAK5uy_mpjx-iBJsL544X1-xuwjpYqQmB97L3Db4&;si=IMIXavdLKf8-hYef">
+    <a href="https://music.youtube.com/playlist?list=OLAK5uy_mpjx-iBJsL544X1-xuwjpYqQmB97L3Db4&si=IMIXavdLKf8-hYef">
       <img src="images/album2.jpg" alt="Album 2">
     </a>
 
@@ -97,39 +81,34 @@
     <p>Get updates on shows, new music, and more.</p>
 
     <form name="email-list" method="POST" data-netlify="true" class="email-form">
-  <input type="hidden" name="form-name" value="email-list" />
-
-  <input type="email" name="email" placeholder="Enter your email" required>
-  <button type="submit">Join</button>
-</form>
+      <input type="hidden" name="form-name" value="email-list" />
+      <input type="email" name="email" placeholder="Enter your email" required>
+      <button type="submit">Join</button>
+    </form>
 
     <div id="email-popup" class="form-popup">
-  <p>You’re on the list!</p>
-</div>
-    
+      <p>You’re on the list!</p>
+    </div>
+
     <div class="socials">
-  <a href="https://www.facebook.com/profile.php?id=100068593279966" target="_blank" rel="noopener noreferrer">
-    <img src="facebook.svg" alt="Facebook">
-  </a>
-
-  <a href="https://instagram.com/sunsetdrivve?igshid=YmMyMTA2M2Y=" target="_blank" rel="noopener noreferrer">
-    <img src="instagram.svg" alt="Instagram">
-  </a>
-
-  <a href="https://www.youtube.com/channel/UCND11zJvUIkS30PATDTd6FA" target="_blank" rel="noopener noreferrer">
-    <img src="youtube.svg" alt="YouTube">
-  </a>
-
-  <a href="https://www.tiktok.com/@sunset.drivve" target="_blank" rel="noopener noreferrer">
-    <img src="tiktok.svg" alt="TikTok">
-  </a>
-</div>
+      <a href="https://www.facebook.com/profile.php?id=100068593279966" target="_blank" rel="noopener noreferrer">
+        <img src="facebook.svg" alt="Facebook">
+      </a>
+      <a href="https://instagram.com/sunsetdrivve?igshid=YmMyMTA2M2Y=" target="_blank" rel="noopener noreferrer">
+        <img src="instagram.svg" alt="Instagram">
+      </a>
+      <a href="https://www.youtube.com/channel/UCND11zJvUIkS30PATDTd6FA" target="_blank" rel="noopener noreferrer">
+        <img src="youtube.svg" alt="YouTube">
+      </a>
+      <a href="https://www.tiktok.com/@sunset.drivve" target="_blank" rel="noopener noreferrer">
+        <img src="tiktok.svg" alt="TikTok">
+      </a>
+    </div>
 
     <p class="footer-note">© 2026 Sunset Drive</p>
   </div>
 </footer>
 
 <script src="script.js"></script>
-  
-  </body>
+</body>
 </html>
