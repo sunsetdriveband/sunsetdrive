@@ -10,9 +10,6 @@
 @font-face {
   font-family: 'TrashWax';
   src: url('tw.ttf') format('truetype');
-  /* if it's .woff use:
-     src: url('TrashWax.woff') format('woff');
-  */
 }
 
 body::before {
@@ -20,11 +17,9 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-
   background:
     radial-gradient(circle at 80% 18%, rgba(255,255,210,.9) 0%, rgba(255,255,210,.3) 8%, transparent 20%),
     linear-gradient(to bottom,#66baff 0%,#79c8ff 25%,#94d9ff 55%);
-
   background-size: cover;
   background-repeat: no-repeat;
 }
@@ -44,8 +39,7 @@ body::after {
   position: fixed;
   inset: 0;
   z-index: -1;
-
-  background: rgba(0, 0, 0, 0.2); /* adjust 0.2–0.4 */
+  background: rgba(0, 0, 0, 0.2);
   pointer-events: none;
 }
 
@@ -58,20 +52,11 @@ header span {
   position: relative;
   display: block;
   margin-top: clamp(60px, 12vh, 140px);
-
-  font-family: 'TrashWax', cursive;
+  font-family: 'TrashWax', serif;
+  font-size: clamp(8rem, 10vw, 9rem);
   letter-spacing: 2px;
   text-align: center;
-
   color: white;
-  
-/* ============================  
-  text-shadow:
-    0 0 10px rgba(168, 168, 168, 0.8),
-    0 0 30px rgba(113, 113, 113, 0.8),
-    0 0 50px rgba(121, 121, 121, 0.8);
-============================ */
-
 }
 
 /* ============================
@@ -79,16 +64,13 @@ header span {
 ============================ */
 
 @media (max-width: 768px) {
-  /* Stack everything vertically */
   .container {
     display: block;
     max-width: 95%;
     margin: 20px auto;
     padding-bottom: calc(100px + env(safe-area-inset-bottom));
-}
   }
 
-  /* Force all layout sections full width */
   .small,
   .large,
   .half,
@@ -98,19 +80,14 @@ header span {
     margin-bottom: 12px;
   }
 
-  /* Slight zoom-in effect */
   body {
     font-size: 1.2rem;
   }
 
   header span {
-  font-family: 'TrashWax', serif;
-
-  font-size: clamp(8rem, 10vw, 9rem); /* 👈 magic line */
-  text-align: center;
-  color: white;
+    font-size: clamp(4.5rem, 16vw, 8rem);
+  }
 }
-
 
 @media (max-width: 700px) {
   .tour-row {
@@ -122,7 +99,6 @@ header span {
     margin-top: 10px;
   }
 }
-
 
 .tour {
   max-width: 900px;
@@ -137,7 +113,6 @@ header span {
   letter-spacing: 2px;
 }
 
-/* Each row */
 .tour-row {
   display: grid;
   grid-template-columns: 1.5fr 1fr auto;
@@ -146,7 +121,6 @@ header span {
   border-bottom: 1px solid rgba(255,255,255,0.2);
 }
 
-/* Left side (date + venue) */
 .tour-date strong {
   display: block;
   font-size: 18px;
@@ -157,13 +131,11 @@ header span {
   opacity: 0.8;
 }
 
-/* Middle (location) */
 .tour-location {
   font-size: 16px;
   opacity: 0.9;
 }
 
-/* Right (button) */
 .tour-action button {
   background: #ddd;
   color: black;
@@ -196,7 +168,6 @@ header span {
   margin-bottom: 20px;
 }
 
-/* Form */
 .email-form {
   display: flex;
   justify-content: center;
@@ -205,7 +176,6 @@ header span {
   flex-wrap: wrap;
 }
 
-/* INPUT — match booking */
 .email-form input {
   padding: 14px;
   width: 260px;
@@ -216,12 +186,10 @@ header span {
   font-size: 14px;
 }
 
-/* placeholder */
 .email-form input::placeholder {
   color: rgba(255,255,255,0.6);
 }
 
-/* BUTTON — match your site buttons */
 .email-form button {
   padding: 14px 20px;
   border: 2px solid black;
@@ -231,7 +199,6 @@ header span {
   transition: 0.2s;
 }
 
-/* hover */
 .email-form button:hover {
   background: black;
   color: white;
@@ -249,30 +216,27 @@ header span {
     align-items: center;
   }
 
-  .email-form input {
-    width: 100%;
-    max-width: 300px;
-  }
-
+  .email-form input,
   .email-form button {
     width: 100%;
     max-width: 300px;
   }
+
   .tour-row {
     grid-template-columns: 1fr;
     gap: 12px;
-    text-align: center; /* 👈 centers all text */
+    text-align: center;
   }
 
   .tour-date,
   .tour-location,
   .tour-action {
-    justify-self: center; /* 👈 centers each block in grid */
+    justify-self: center;
   }
 
   .tour-action button {
     width: 100%;
-    max-width: 250px; /* 👈 keeps it from being too wide */
+    max-width: 250px;
   }
 }
 
@@ -314,7 +278,7 @@ a[href="http"] {
 .socials a img {
   width: 28px;
   height: 28px;
-  filter: brightness(0) invert(1); /* makes icons white */
+  filter: brightness(0) invert(1);
   opacity: 0.8;
   transition: 0.2s;
 }
@@ -329,9 +293,7 @@ a[href="http"] {
   position: fixed;
   inset: 0;
   z-index: 9999;
-
   background: rgba(0,0,0,0.6);
-
   justify-content: center;
   align-items: center;
 }
@@ -339,31 +301,27 @@ a[href="http"] {
 .modal-box {
   background: rgba(0,0,0,0.95);
   color: white;
-
   width: 90%;
   max-width: 420px;
-
-  padding: 36px 30px;   /* ⬅️ more breathing room */
-
+  padding: 36px 30px;
   border: 2px solid white;
   position: relative;
-
   display: flex;
   flex-direction: column;
-  gap: 18px;            /* ⬅️ THIS spreads everything out */
+  gap: 18px;
 }
 
 .modal-box h2 {
-  margin: 0 0 8px 0;   /* ⬅️ space under date */
+  margin: 0 0 8px 0;
 }
 
 .modal-box h3 {
-  margin: 0 0 6px 0;   /* ⬅️ space under venue */
+  margin: 0 0 6px 0;
 }
 
 .modal-box p {
   margin: 0;
-  line-height: 1.6;   /* ⬅️ more readable */
+  line-height: 1.6;
   opacity: 0.9;
 }
 
@@ -385,7 +343,7 @@ a[href="http"] {
   display: inline-block;
   padding: 10px 18px;
   border: 2px solid black;
-  background-color: #d9d9d9; /* match your button */
+  background-color: #d9d9d9;
   color: black;
   text-decoration: none;
   font-size: 14px;
@@ -393,13 +351,11 @@ a[href="http"] {
   cursor: pointer;
 }
 
-/* remove blue/purple link states */
 .ticket-link:visited,
 .ticket-link:active {
   color: black;
 }
 
-/* hover effect (optional but nice) */
 .ticket-link:hover {
   background-color: #cfcfcf;
 }
@@ -421,7 +377,6 @@ a[href="http"] {
   transition: all 0.2s ease;
 }
 
-/* hover effect */
 .buy-ticket-btn:hover {
   background: #e6e6e6;
   transform: scale(1.05);
@@ -441,7 +396,7 @@ a[href="http"] {
 
 .nav-links a {
   text-decoration: none;
-  color: white; /* change if needed */
+  color: white;
   font-size: 18px;
   transition: 0.2s ease;
 }
@@ -450,58 +405,21 @@ a[href="http"] {
   color: orange;
 }
 
-/* Mobile fix */
 @media (max-width: 600px) {
-
   .nav-links {
-    flex-wrap: wrap;          /* allows wrapping */
-    justify-content: center;  /* keeps centered */
-    gap: 12px;                /* tighter spacing */
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
   }
 
   .nav-links a {
-    font-size: 16px;          /* slightly smaller text */
+    font-size: 16px;
   }
-
-}
-
-.music-section {
-  max-width: 500px;
-  margin: 60px auto;
-  text-align: center;
-}
-
-.music-links {
-  text-align: center;
-  margin-top: 30px;
-}
-
-.discography {
-  max-width: 500px;
-  margin: 80px auto;
-  text-align: center;
-}
-
-.album-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
-}
-
-.album-grid img {
-  width: 100%;
-  border-radius: 8px;
-  transition: 0.3s ease;
-}
-
-.album-grid img:hover {
-  transform: scale(1.05);
-  opacity: 0.9;
 }
 
 .video-grid-section {
   max-width: 900px;
-  margin: 120px auto;   /* centers the whole section */
+  margin: 120px auto;
   padding: 0 16px;
 }
 
@@ -511,11 +429,9 @@ a[href="http"] {
   gap: 30px;
 }
 
-/* THIS is the real centering fix */
 .video-item {
   width: 100%;
-  margin: 0 auto;   /* 👈 centers each video */
-  
+  margin: 0 auto;
   position: relative;
   padding-bottom: 56.25%;
 }
@@ -541,26 +457,20 @@ a[href="http"] {
   margin: 80px auto;
   padding: 0 20px;
   text-align: left;
+  letter-spacing: 0.2px;
 }
 
 .about-bio p {
-  max-width: 650px;     /* controls text width */
-  margin: 0 auto 22px;  /* centers each paragraph */
+  max-width: 650px;
+  margin: 0 auto 22px;
   font-size: 16px;
   line-height: 1.75;
   color: #f0f0f0;
 }
 
-/* Slight indent feel like editorial text */
 .about-bio p:first-of-type {
   margin-top: 10px;
 }
-
-/* Optional: make text column feel more "print-like" */
-.about-bio {
-  letter-spacing: 0.2px;
-}
-
 
 .band-members {
   text-align: center;
@@ -575,8 +485,8 @@ a[href="http"] {
 .member-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;                /* tighter */
-  max-width: 700px;         /* 👈 THIS is key */
+  gap: 20px;
+  max-width: 700px;
   margin: 40px auto;
 }
 
@@ -587,8 +497,8 @@ a[href="http"] {
 
 .member-card img {
   width: 100%;
-  height: 180px;       /* 👈 controls size */
-  object-fit: cover;   /* 👈 keeps them clean */
+  height: 180px;
+  object-fit: cover;
   border-radius: 12px;
 }
 
@@ -612,8 +522,7 @@ a[href="http"] {
   }
 }
 
-/* MODAL */
-
+/* MEMBER MODAL */
 .modal {
   display: none;
   position: fixed;
@@ -644,19 +553,17 @@ a[href="http"] {
 
 .booking-page {
   max-width: 900px;
-  margin: 120px auto 80px; /* 👈 more top spacing like tour */
+  margin: 120px auto 80px;
   padding: 0 20px;
 }
 
-/* Title */
 .booking-page h1 {
   text-align: center;
-  font-size: 36px; /* 👈 match your tour section */
+  font-size: 36px;
   margin-bottom: 20px;
   letter-spacing: 2px;
 }
 
-/* Text */
 .booking-page p {
   max-width: 650px;
   margin: 0 auto 15px;
@@ -670,7 +577,6 @@ a[href="http"] {
   font-size: 18px;
 }
 
-/* FORM */
 .booking-form {
   max-width: 700px;
   margin: 0 auto;
@@ -678,6 +584,7 @@ a[href="http"] {
 
 .booking-form input,
 .booking-form textarea {
+  box-sizing: border-box;
   width: 100%;
   padding: 14px;
   border: 2px solid rgba(255,255,255,0.2);
@@ -687,29 +594,24 @@ a[href="http"] {
   font-size: 14px;
 }
 
-/* control spacing cleanly */
 .booking-form input,
 .booking-form textarea,
 .form-row {
   margin-bottom: 15px;
 }
 
-/* Placeholder styling */
 .booking-form input::placeholder,
 .booking-form textarea::placeholder {
   color: rgba(255,255,255,0.6);
 }
-* {
-  box-sizing: border-box;
-}
+
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* perfectly equal */
+  grid-template-columns: 1fr 1fr;
   gap: 15px;
   margin-bottom: 15px;
 }
 
-/* Button (match your tour buttons) */
 .booking-form button {
   width: 100%;
   padding: 14px;
@@ -731,28 +633,19 @@ a[href="http"] {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(0.95);
-
   background: rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(10px);
-
   color: white;
-
   padding: 30px 50px;
   border-radius: 16px;
-
   border: 2px solid rgba(255,255,255,0.2);
-
   display: none;
   opacity: 0;
-
   box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-
   font-size: 18px;
   text-align: center;
   line-height: 1.5;
-
   z-index: 1000;
-
   transition: all 0.25s ease;
 }
 
@@ -761,17 +654,14 @@ a[href="http"] {
   transform: translate(-50%, -50%) scale(1);
 }
 
-
 .coming-soon {
-  height: 80vh;              /* fills most of screen */
+  height: 80vh;
   display: flex;
-  justify-content: center;   /* horizontal center */
-  align-items: center;       /* vertical center */
-  
-  font-size: 100px;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(48px, 12vw, 100px);
   color: white;
   letter-spacing: 3px;
   text-align: center;
-
-  font-family: 'TrashWax', serif; /* match your homepage font */
+  font-family: 'TrashWax', serif;
 }
