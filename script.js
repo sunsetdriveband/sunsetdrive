@@ -74,22 +74,23 @@ function openModal(el) {
   const time = el.dataset.time;
   const age = el.dataset.age;
   const price = el.dataset.price;
-  const link = el.dataset.link;
+  const link = (el.dataset.link || "").trim();
+
+  const ticketSection = link
+    ? `<div class="ticket-btn-wrap">
+         <a href="${link}" target="_blank" rel="noopener noreferrer" class="buy-ticket-btn">Buy Tickets</a>
+       </div>`
+    : `<p style="text-align:center; opacity:0.65; margin-top:10px;"><em>Tickets / details TBA</em></p>`;
 
   content.innerHTML = `
     <h2>${date}</h2>
     <h3>${venue}</h3>
     <p>${location}</p>
-
     <hr>
-
     <p><strong>Time:</strong> ${time}</p>
     <p><strong>Age:</strong> ${age}</p>
     <p><strong>Price:</strong> ${price}</p>
-
-    <div class="ticket-btn-wrap">
-      <a href="${link}" target="_blank" class="buy-ticket-btn">Buy Tickets</a>
-    </div>
+    ${ticketSection}
   `;
 
   modal.style.display = "flex";
