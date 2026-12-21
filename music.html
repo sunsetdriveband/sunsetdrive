@@ -7,27 +7,27 @@
 <link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+<script src="https://unpkg.com/butterchurn@2.6.7/lib/butterchurn.min.js" defer></script>
+<script src="https://unpkg.com/butterchurn-presets@2.4.7/lib/butterchurnPresets.min.js" defer></script>
 <style>
   html, body {
     height: 100%;
     margin: 0;
   }
 
-  /* Lock scrolling on desktop for a full-screen Winamp desktop */
   @media (min-width: 769px) {
     html, body {
       overflow: hidden;
     }
   }
 
-  /* Keep navbar clickable above the full-screen drag area */
   .navbar {
     position: relative;
     z-index: 100;
   }
 
-  /* Full-viewport drag layer so windows never clip */
-  #webamp-app {
+  /* Full-screen drag layer matching video.html */
+  #player-stage {
     position: fixed;
     inset: 0;
     z-index: 1;
@@ -35,53 +35,510 @@
     height: 100%;
   }
 
-  /* Scale the whole player up cleanly on wide desktop monitors */
   @media (min-width: 1260px) and (min-height: 760px) {
-    #webamp-app {
+    #player-stage {
       zoom: 1.35;
     }
   }
 
-  .winamp-hint {
-    position: fixed;
-    bottom: 14px;
-    left: 0;
-    right: 0;
-    z-index: 50;
+  /* Exact same beveled window chrome as video.html */
+  .wa-window {
+    position: absolute;
+    background: #232536;
+    border-top: 2px solid #6b7294;
+    border-left: 2px solid #6b7294;
+    border-right: 2px solid #12131c;
+    border-bottom: 2px solid #12131c;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    box-sizing: border-box;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wa-titlebar {
+    height: 20px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 8px;
+    cursor: grab;
+    background: linear-gradient(to bottom, #3b405c 0%, #232638 50%, #191b29 100%);
+    border-bottom: 1px solid #0e0f17;
+  }
+
+  .wa-titlebar:active {
+    cursor: grabbing;
+  }
+
+  .wa-title-bars {
+    flex: 1;
+    height: 10px;
+    background: repeating-linear-gradient(
+      to bottom,
+      #8b7a3d 0px,
+      #8b7a3d 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.85;
+  }
+
+  .wa-title-text {
+    font-family: 'MS PGothic', Verdana, sans-serif;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #e6e8f2;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .wa-btn {
+    background: linear-gradient(to bottom, #c5c9d8 0%, #8f95ab 100%);
+    color: #111;
+    border-top: 1px solid #eef0f7;
+    border-left: 1px solid #eef0f7;
+    border-right: 1px solid #2b2f42;
+    border-bottom: 1px solid #2b2f42;
+    font-family: 'MS PGothic', Verdana, sans-serif;
+    font-size: 8.5px;
+    font-weight: bold;
+    padding: 3px 6px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .wa-btn:active,
+  .wa-btn.active {
+    background: linear-gradient(to bottom, #7a8099 0%, #a5abc0 100%);
+    border-top: 1px solid #2b2f42;
+    border-left: 1px solid #2b2f42;
+    border-right: 1px solid #eef0f7;
+    border-bottom: 1px solid #eef0f7;
+  }
+
+  /* ── 1. AUDIO PLAYER WINDOW (275 x 116) ── */
+  #wa-main-window {
+    width: 275px;
+    height: 116px;
+    z-index: 2;
+  }
+
+  .wa-main-body {
+    flex: 1;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .wa-display-row {
+    display: flex;
+    gap: 5px;
+    height: 40px;
+  }
+
+  .wa-mini-scope {
+    width: 72px;
+    background: #000;
+    border-top: 1px solid #0e0f17;
+    border-left: 1px solid #0e0f17;
+    border-right: 1px solid #5a6180;
+    border-bottom: 1px solid #5a6180;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .wa-mini-scope canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .wa-timer {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 9px;
+    color: #1bff1b;
+    text-shadow: 0 0 3px #000;
     pointer-events: none;
-    text-align: center;
-    color: rgba(255, 255, 255, 0.85);
-    font-size: 13px;
+  }
+
+  .wa-info-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .wa-lcd {
+    background: #000;
+    border-top: 1px solid #0e0f17;
+    border-left: 1px solid #0e0f17;
+    border-right: 1px solid #5a6180;
+    border-bottom: 1px solid #5a6180;
+    padding: 3px 5px;
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 9px;
+    color: #1bff1b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wa-vol-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 8px;
+    color: #c5c9d8;
+  }
+
+  .wa-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    background: #0e0f17;
+    border: 1px solid #4d5370;
+    outline: none;
+    cursor: pointer;
     margin: 0;
-    letter-spacing: 0.01em;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   }
 
-  .winamp-hint kbd {
-    display: inline-block;
-    padding: 1px 6px;
-    font-size: 11px;
-    font-family: inherit;
-    font-weight: 600;
-    background: rgba(255, 255, 255, 0.18);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    border-radius: 4px;
+  .wa-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 9px;
+    height: 11px;
+    background: linear-gradient(to bottom, #d4d7e3, #7c829c);
+    border: 1px solid #111;
+    cursor: pointer;
   }
 
+  .wa-slider::-moz-range-thumb {
+    width: 9px;
+    height: 11px;
+    background: linear-gradient(to bottom, #d4d7e3, #7c829c);
+    border: 1px solid #111;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .wa-seek-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .wa-transport {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+  }
+
+  .wa-transport-group {
+    display: flex;
+    gap: 2px;
+  }
+
+  /* ── 2. EQUALIZER WINDOW (275 x 116) ── */
+  #wa-eq-window {
+    width: 275px;
+    height: 116px;
+    z-index: 2;
+  }
+
+  .wa-eq-body {
+    flex: 1;
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .wa-eq-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .wa-eq-select {
+    background: #000;
+    color: #1bff1b;
+    border: 1px solid #5a6180;
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 8.5px;
+    padding: 1px 4px;
+    cursor: pointer;
+  }
+
+  .wa-eq-sliders {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    padding: 2px 3px 0;
+    background: #141621;
+    border-top: 1px solid #0e0f17;
+    border-left: 1px solid #0e0f17;
+    border-right: 1px solid #5a6180;
+    border-bottom: 1px solid #5a6180;
+  }
+
+  .wa-eq-band {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 19px;
+  }
+
+  .wa-eq-band.preamp {
+    border-right: 1px solid #353952;
+    padding-right: 4px;
+    margin-right: 2px;
+    width: 24px;
+  }
+
+  .wa-eq-band input[type="range"] {
+    -webkit-appearance: slider-vertical;
+    writing-mode: bt-lr;
+    width: 12px;
+    height: 48px;
+    cursor: pointer;
+    accent-color: #d9a73e;
+  }
+
+  .wa-eq-band span {
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 7px;
+    color: #b7bcd1;
+    line-height: 1;
+  }
+
+  /* ── 3. PLAYLIST WINDOW (275 x 232) ── */
+  #wa-playlist-window {
+    width: 275px;
+    height: 232px;
+    z-index: 2;
+  }
+
+  .wa-playlist-body {
+    flex: 1;
+    margin: 5px 5px 4px;
+    background: #000;
+    border-top: 2px solid #0e0f17;
+    border-left: 2px solid #0e0f17;
+    border-right: 2px solid #5a6180;
+    border-bottom: 2px solid #5a6180;
+    overflow-y: auto;
+    padding: 2px 0;
+  }
+
+  .wa-playlist-body::-webkit-scrollbar,
+  .wa-preset-drawer::-webkit-scrollbar {
+    width: 9px;
+    background: #1b1d2b;
+  }
+
+  .wa-playlist-body::-webkit-scrollbar-thumb,
+  .wa-preset-drawer::-webkit-scrollbar-thumb {
+    background: linear-gradient(to right, #9aa0b8, #6c728c);
+    border: 1px solid #141621;
+  }
+
+  .wa-track {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 6px;
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 9.5px;
+    color: #1bff1b;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+
+  .wa-track:hover {
+    background: rgba(0, 0, 200, 0.35);
+    color: #fff;
+  }
+
+  .wa-track.active {
+    background: #0000c6;
+    color: #fff;
+  }
+
+  .wa-track-left {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .wa-track-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wa-track-dur {
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .wa-playlist-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7px 5px;
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 8.5px;
+    color: #1bff1b;
+    flex-shrink: 0;
+  }
+
+  /* ── 4. VISUALIZER WINDOW (615 x 464 — exact match to video.html) ── */
+  #wa-vis-window {
+    width: 615px;
+    height: 464px;
+    z-index: 2;
+  }
+
+  .wa-vis-screen {
+    flex: 1;
+    margin: 5px 5px 4px;
+    background: #000;
+    border-top: 2px solid #0e0f17;
+    border-left: 2px solid #0e0f17;
+    border-right: 2px solid #5a6180;
+    border-bottom: 2px solid #5a6180;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wa-vis-screen canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .wa-preset-drawer {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    overflow-y: auto;
+    padding: 6px;
+    display: none;
+    z-index: 5;
+  }
+
+  .wa-preset-drawer.open {
+    display: block;
+  }
+
+  .wa-preset-item {
+    padding: 3px 6px;
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 10px;
+    color: #1bff1b;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wa-preset-item:hover {
+    background: rgba(0, 0, 200, 0.35);
+    color: #fff;
+  }
+
+  .wa-preset-item.active {
+    background: #0000c6;
+    color: #fff;
+  }
+
+  .wa-vis-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 5px 5px;
+    flex-shrink: 0;
+  }
+
+  .wa-vis-group {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .wa-vis-name {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-family: 'Lucida Console', 'Consolas', monospace;
+    font-size: 9px;
+    color: #1bff1b;
+    background: #000;
+    border-top: 1px solid #0e0f17;
+    border-left: 1px solid #0e0f17;
+    border-right: 1px solid #5a6180;
+    border-bottom: 1px solid #5a6180;
+    padding: 3px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Mobile Layout ── */
   @media (max-width: 768px) {
     html, body {
       overflow-y: auto;
     }
-    #webamp-app {
+
+    #player-stage {
       position: relative;
-      height: 680px;
-      margin-top: 10px;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 12px 32px;
+      box-sizing: border-box;
     }
-    .winamp-hint {
-      position: relative;
-      bottom: auto;
-      padding: 8px 12px 24px;
-      font-size: 12px;
+
+    .wa-window {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+      width: 100% !important;
+      max-width: 440px !important;
+    }
+
+    #wa-playlist-window {
+      height: 240px;
+    }
+
+    #wa-vis-window {
+      height: 300px;
+    }
+
+    .wa-titlebar {
+      cursor: default;
     }
   }
 </style>
@@ -98,135 +555,631 @@
   </div>
 </nav>
 
-<div id="webamp-app"></div>
+<div id="player-stage">
+  <!-- 1. Audio Player -->
+  <div class="wa-window" id="wa-main-window">
+    <div class="wa-titlebar">
+      <div class="wa-title-bars"></div>
+      <span class="wa-title-text">Audio Player</span>
+      <div class="wa-title-bars"></div>
+    </div>
+    <div class="wa-main-body">
+      <div class="wa-display-row">
+        <div class="wa-mini-scope">
+          <canvas id="mini-canvas" width="72" height="40"></canvas>
+          <span class="wa-timer" id="wa-timer">00:00</span>
+        </div>
+        <div class="wa-info-col">
+          <div class="wa-lcd" id="wa-lcd">1. Sunset Drive - Dog Days</div>
+          <div class="wa-vol-row">
+            <span>VOL</span>
+            <input type="range" class="wa-slider" id="wa-volume" min="0" max="1" step="0.01" value="0.9">
+          </div>
+        </div>
+      </div>
+      <div class="wa-seek-row">
+        <input type="range" class="wa-slider" id="wa-seek" min="0" max="100" step="0.1" value="0">
+      </div>
+      <div class="wa-transport">
+        <div class="wa-transport-group">
+          <button class="wa-btn" id="btn-prev" title="Previous">«</button>
+          <button class="wa-btn" id="btn-play" title="Play">▶</button>
+          <button class="wa-btn" id="btn-pause" title="Pause">❚❚</button>
+          <button class="wa-btn" id="btn-stop" title="Stop">■</button>
+          <button class="wa-btn" id="btn-next" title="Next">»</button>
+        </div>
+        <div class="wa-transport-group">
+          <button class="wa-btn" id="btn-shuffle" title="Shuffle">SHF</button>
+          <button class="wa-btn" id="btn-repeat" title="Repeat">RPT</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<p class="winamp-hint">
-  Click the visualizer and press <kbd>L</kbd> to switch visuals • Double-click for fullscreen
-</p>
+  <!-- 2. Equalizer -->
+  <div class="wa-window" id="wa-eq-window">
+    <div class="wa-titlebar">
+      <div class="wa-title-bars"></div>
+      <span class="wa-title-text">Equalizer</span>
+      <div class="wa-title-bars"></div>
+    </div>
+    <div class="wa-eq-body">
+      <div class="wa-eq-top">
+        <button class="wa-btn active" id="eq-toggle">ON</button>
+        <select class="wa-eq-select" id="eq-preset" title="EQ Preset">
+          <option value="flat">FLAT</option>
+          <option value="rock">ROCK</option>
+          <option value="jazz">JAZZ</option>
+          <option value="bass">BASS BOOST</option>
+          <option value="warm">WARM</option>
+        </select>
+        <button class="wa-btn" id="eq-reset">RESET</button>
+      </div>
+      <div class="wa-eq-sliders" id="eq-sliders"></div>
+    </div>
+  </div>
 
-<script type="module">
-  import Webamp from "https://unpkg.com/webamp@^2/butterchurn";
+  <!-- 3. Playlist -->
+  <div class="wa-window" id="wa-playlist-window">
+    <div class="wa-titlebar">
+      <div class="wa-title-bars"></div>
+      <span class="wa-title-text">Audio Playlist</span>
+      <div class="wa-title-bars"></div>
+    </div>
+    <div class="wa-playlist-body" id="wa-playlist"></div>
+    <div class="wa-playlist-footer">
+      <span id="wa-count">17 TRACKS</span>
+      <span>SUNSET DRIVE</span>
+    </div>
+  </div>
 
-  const container = document.getElementById("webamp-app");
-  const isMobile = window.innerWidth < 768;
-  const isZoomed = window.innerWidth >= 1260 && window.innerHeight >= 760;
-  const zoomFactor = isZoomed ? 1.35 : 1;
+  <!-- 4. Visualizer (Milkdrop + Spectrum + Waveform, ZERO text overlay) -->
+  <div class="wa-window" id="wa-vis-window">
+    <div class="wa-titlebar">
+      <div class="wa-title-bars"></div>
+      <span class="wa-title-text">Visualizer</span>
+      <div class="wa-title-bars"></div>
+    </div>
+    <div class="wa-vis-screen" id="wa-vis-screen">
+      <canvas id="vis-milkdrop"></canvas>
+      <canvas id="vis-simple" style="display:none;"></canvas>
+      <div class="wa-preset-drawer" id="wa-preset-drawer"></div>
+    </div>
+    <div class="wa-vis-controls">
+      <div class="wa-vis-group">
+        <button class="wa-btn active" data-mode="milkdrop">MILKDROP</button>
+        <button class="wa-btn" data-mode="spectrum">BARS</button>
+        <button class="wa-btn" data-mode="wave">WAVE</button>
+      </div>
+      <div class="wa-vis-name" id="wa-vis-name">Milkdrop Ready</div>
+      <div class="wa-vis-group" id="wa-md-controls">
+        <button class="wa-btn" id="md-prev" title="Previous preset">«</button>
+        <button class="wa-btn" id="md-list" title="Preset list">LIST</button>
+        <button class="wa-btn" id="md-next" title="Next preset">»</button>
+        <button class="wa-btn" id="vis-fs" title="Fullscreen">⛶</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-  const stageWidth = window.innerWidth / zoomFactor;
-  const stageHeight = window.innerHeight / zoomFactor;
+<script>
+  const tracks = [
+    // Dog Days (2025)
+    { title: "Dog Days", url: "https://archive.org/download/sunset-drive-music/DogDays_3UP%20MASTERED.m4a", dur: 280 },
+    { title: "Lost My Left Eye", url: "https://archive.org/download/sunset-drive-music/LostMyLeftEye_Final%20MASTERED.m4a", dur: 266 },
+    { title: "Road Trip", url: "https://archive.org/download/sunset-drive-music/RoadTrip_Final%20MASTERED.m4a", dur: 490 },
+    { title: "New Morning Problems", url: "https://archive.org/download/sunset-drive-music/NewMorningProblems_Final%20MASTERED.m4a", dur: 553 },
+    { title: "What People Do", url: "https://archive.org/download/sunset-drive-music/ALT%20WhatPeopleDo_3UP%20MASTERED%20FLATTER.mp3", dur: 255 },
+    { title: "Something to Say", url: "https://archive.org/download/sunset-drive-music/SomethingToSay_Final%20MASTERED.m4a", dur: 574 },
+    // Live at the K (2026)
+    { title: "Fire on the Mountain (Live)", url: "https://archive.org/download/sunset-drive-music/260130%20Fire%20On%20The%20Mountain%203.1.mp3", dur: 742 },
+    { title: "New Morning Problems (Live)", url: "https://archive.org/download/sunset-drive-music/260122%20New%20Morning%20Problems%20Mix%203.mp3", dur: 263 },
+    { title: "Ain't No Sunshine (Live)", url: "https://archive.org/download/sunset-drive-music/260122%20Ain_t%20No%20Sunshine%20Mix%203.mp3", dur: 222 },
+    { title: "Road Trip (Live)", url: "https://archive.org/download/sunset-drive-music/260130%20Road%20Trip%203.1.mp3", dur: 508 },
+    { title: "The Chicken (Live)", url: "https://archive.org/download/sunset-drive-music/260122%20The%20Chicken%203.1%20.mp3", dur: 496 },
+    { title: "Denver Train (Live)", url: "https://archive.org/download/sunset-drive-music/251226%20Denver%20Train%20-%20Mix%2010.mp3", dur: 547 },
+    // Eclipse & Singles
+    { title: "New Morning Problems (Eclipse)", url: "https://archive.org/download/sunset-drive-music/%5Beclipse%5D%20NMP%20Master.mp3", dur: 506 },
+    { title: "Road Trip (Eclipse)", url: "https://archive.org/download/sunset-drive-music/%5Beclipse%5D%20RT%20Master.mp3", dur: 492 },
+    { title: "California", url: "https://archive.org/download/sunset-drive-music/california%20mix.mp3", dur: 327 },
+    { title: "Ground Control", url: "https://archive.org/download/sunset-drive-music/Ground%20control%20Master.mp3", dur: 296 },
+    { title: "Dusk to Dawn (Instrumental)", url: "https://archive.org/download/sunset-drive-music/dusk%20to%20dawn(instrumental).mp3", dur: 0 },
+  ];
 
-  // Desktop total width = 275 (Winamp) + 615 (wider Milkdrop) = 890
-  const centerX = isMobile
-    ? Math.max(0, Math.round((stageWidth - 275) / 2))
-    : Math.max(12, Math.round((stageWidth - 890) / 2));
-  const topY = isMobile
-    ? 0
-    : Math.max(52, Math.round((stageHeight - 464) / 2));
+  // Format seconds -> MM:SS
+  function fmt(sec) {
+    if (!sec || !isFinite(sec)) return "--:--";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
 
-  const webamp = new Webamp({
-    initialTracks: [
-      // Dog Days (2025)
-      {
-        metaData: { artist: "Sunset Drive", title: "Dog Days" },
-        url: "https://archive.org/download/sunset-drive-music/DogDays_3UP%20MASTERED.m4a",
-        duration: 280,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Lost My Left Eye" },
-        url: "https://archive.org/download/sunset-drive-music/LostMyLeftEye_Final%20MASTERED.m4a",
-        duration: 266,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Road Trip" },
-        url: "https://archive.org/download/sunset-drive-music/RoadTrip_Final%20MASTERED.m4a",
-        duration: 490,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "New Morning Problems" },
-        url: "https://archive.org/download/sunset-drive-music/NewMorningProblems_Final%20MASTERED.m4a",
-        duration: 553,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "What People Do" },
-        url: "https://archive.org/download/sunset-drive-music/ALT%20WhatPeopleDo_3UP%20MASTERED%20FLATTER.mp3",
-        duration: 255,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Something to Say" },
-        url: "https://archive.org/download/sunset-drive-music/SomethingToSay_Final%20MASTERED.m4a",
-        duration: 574,
-      },
+  // Audio Element + Web Audio Graph
+  const audio = new Audio();
+  audio.crossOrigin = "anonymous";
+  audio.preload = "metadata";
+  audio.volume = 0.9;
 
-      // Live at the K (2026)
-      {
-        metaData: { artist: "Sunset Drive", title: "Fire on the Mountain (Live)" },
-        url: "https://archive.org/download/sunset-drive-music/260130%20Fire%20On%20The%20Mountain%203.1.mp3",
-        duration: 742,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "New Morning Problems (Live)" },
-        url: "https://archive.org/download/sunset-drive-music/260122%20New%20Morning%20Problems%20Mix%203.mp3",
-        duration: 263,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Ain't No Sunshine (Live)" },
-        url: "https://archive.org/download/sunset-drive-music/260122%20Ain_t%20No%20Sunshine%20Mix%203.mp3",
-        duration: 222,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Road Trip (Live)" },
-        url: "https://archive.org/download/sunset-drive-music/260130%20Road%20Trip%203.1.mp3",
-        duration: 508,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "The Chicken (Live)" },
-        url: "https://archive.org/download/sunset-drive-music/260122%20The%20Chicken%203.1%20.mp3",
-        duration: 496,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Denver Train (Live)" },
-        url: "https://archive.org/download/sunset-drive-music/251226%20Denver%20Train%20-%20Mix%2010.mp3",
-        duration: 547,
-      },
+  const eqFreqs = [60, 170, 310, 600, 1000, 3000, 6000, 12000, 14000, 16000];
+  const eqLabels = ["60", "170", "310", "600", "1K", "3K", "6K", "12K", "14K", "16K"];
+  const eqPresets = {
+    flat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    rock: [4, 3, 1, -1, -1, 1, 3, 4, 4, 4],
+    jazz: [3, 2, 1, 2, -1, -1, 0, 1, 2, 3],
+    bass: [6, 5, 4, 2, 0, 0, 0, 0, 0, 0],
+    warm: [2, 2, 1, 1, 0, 0, -1, -1, -2, -2],
+  };
 
-      // Eclipse & Singles
-      {
-        metaData: { artist: "Sunset Drive", title: "New Morning Problems (Eclipse)" },
-        url: "https://archive.org/download/sunset-drive-music/%5Beclipse%5D%20NMP%20Master.mp3",
-        duration: 506,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Road Trip (Eclipse)" },
-        url: "https://archive.org/download/sunset-drive-music/%5Beclipse%5D%20RT%20Master.mp3",
-        duration: 492,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "California" },
-        url: "https://archive.org/download/sunset-drive-music/california%20mix.mp3",
-        duration: 327,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Ground Control" },
-        url: "https://archive.org/download/sunset-drive-music/Ground%20control%20Master.mp3",
-        duration: 296,
-      },
-      {
-        metaData: { artist: "Sunset Drive", title: "Dusk to Dawn (Instrumental)" },
-        url: "https://archive.org/download/sunset-drive-music/dusk%20to%20dawn(instrumental).mp3",
-      },
-    ],
-    __initialWindowLayout: {
-      main:      { position: { x: centerX, y: topY } },
-      equalizer: { position: { x: centerX, y: topY + 116 } },
-      playlist:  { position: { x: centerX, y: topY + 232 } },
-      milkdrop: isMobile
-        ? { position: { x: centerX, y: topY + 464 }, size: { extraHeight: 80, extraWidth: 0 } }
-        : { position: { x: centerX + 275, y: topY }, size: { extraHeight: 232, extraWidth: 340 } },
-    },
-    enableMediaSession: true,
+  let audioCtx = null;
+  let sourceNode = null;
+  let preampNode = null;
+  let eqFilters = [];
+  let analyser = null;
+  let eqEnabled = true;
+
+  // Butterchurn state
+  let visualizer = null;
+  let presetEntries = [];
+  let presetIndex = 0;
+  let visMode = "milkdrop"; // "milkdrop" | "spectrum" | "wave"
+  let milkdropReady = false;
+
+  // Build EQ UI
+  const eqContainer = document.getElementById("eq-sliders");
+  const preampWrap = document.createElement("div");
+  preampWrap.className = "wa-eq-band preamp";
+  preampWrap.innerHTML = `<input type="range" id="eq-preamp" min="-12" max="12" step="0.5" value="0"><span>PRE</span>`;
+  eqContainer.appendChild(preampWrap);
+
+  const bandInputs = [];
+  eqFreqs.forEach((freq, i) => {
+    const wrap = document.createElement("div");
+    wrap.className = "wa-eq-band";
+    wrap.innerHTML = `<input type="range" min="-12" max="12" step="0.5" value="0" data-band="${i}"><span>${eqLabels[i]}</span>`;
+    eqContainer.appendChild(wrap);
+    const input = wrap.querySelector("input");
+    bandInputs.push(input);
+    input.addEventListener("input", () => {
+      if (eqFilters[i] && eqEnabled) eqFilters[i].gain.value = parseFloat(input.value);
+    });
   });
 
-  await webamp.renderInto(container);
+  const preampInput = document.getElementById("eq-preamp");
+  preampInput.addEventListener("input", () => {
+    if (preampNode && eqEnabled) {
+      preampNode.gain.value = Math.pow(10, parseFloat(preampInput.value) / 20);
+    }
+  });
+
+  function applyEqGains() {
+    if (!preampNode) return;
+    preampNode.gain.value = eqEnabled ? Math.pow(10, parseFloat(preampInput.value) / 20) : 1;
+    eqFilters.forEach((f, i) => {
+      f.gain.value = eqEnabled ? parseFloat(bandInputs[i].value) : 0;
+    });
+  }
+
+  document.getElementById("eq-toggle").addEventListener("click", (e) => {
+    eqEnabled = !eqEnabled;
+    e.currentTarget.classList.toggle("active", eqEnabled);
+    e.currentTarget.textContent = eqEnabled ? "ON" : "OFF";
+    applyEqGains();
+  });
+
+  document.getElementById("eq-preset").addEventListener("change", (e) => {
+    const vals = eqPresets[e.target.value] || eqPresets.flat;
+    vals.forEach((v, i) => { bandInputs[i].value = v; });
+    applyEqGains();
+  });
+
+  document.getElementById("eq-reset").addEventListener("click", () => {
+    preampInput.value = 0;
+    bandInputs.forEach((inp) => { inp.value = 0; });
+    document.getElementById("eq-preset").value = "flat";
+    applyEqGains();
+  });
+
+  function ensureAudioGraph() {
+    if (audioCtx) {
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+    sourceNode = audioCtx.createMediaElementSource(audio);
+    preampNode = audioCtx.createGain();
+    preampNode.gain.value = Math.pow(10, parseFloat(preampInput.value) / 20);
+
+    eqFilters = eqFreqs.map((freq, i) => {
+      const f = audioCtx.createBiquadFilter();
+      f.type = i === 0 ? "lowshelf" : i === eqFreqs.length - 1 ? "highshelf" : "peaking";
+      f.frequency.value = freq;
+      f.Q.value = 1.4;
+      f.gain.value = eqEnabled ? parseFloat(bandInputs[i].value) : 0;
+      return f;
+    });
+
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.8;
+
+    let node = sourceNode;
+    node.connect(preampNode);
+    node = preampNode;
+    eqFilters.forEach((f) => { node.connect(f); node = f; });
+    node.connect(analyser);
+    analyser.connect(audioCtx.destination);
+
+    initMilkdrop();
+  }
+
+  // Build Playlist
+  const playlistEl = document.getElementById("wa-playlist");
+  const lcd = document.getElementById("wa-lcd");
+  const timerEl = document.getElementById("wa-timer");
+  const seekEl = document.getElementById("wa-seek");
+
+  let currentIndex = 0;
+  let shuffle = false;
+  let repeat = false;
+
+  function renderPlaylist() {
+    playlistEl.innerHTML = "";
+    tracks.forEach((t, i) => {
+      const row = document.createElement("div");
+      row.className = "wa-track" + (i === currentIndex ? " active" : "");
+      row.innerHTML = `
+        <div class="wa-track-left">
+          <span>${i + 1}.</span>
+          <span class="wa-track-title">Sunset Drive - ${t.title}</span>
+        </div>
+        <span class="wa-track-dur">${fmt(t.dur)}</span>
+      `;
+      row.addEventListener("click", () => loadTrack(i, true));
+      playlistEl.appendChild(row);
+    });
+  }
+
+  function loadTrack(index, autoplay) {
+    currentIndex = (index + tracks.length) % tracks.length;
+    const t = tracks[currentIndex];
+    audio.src = t.url;
+    lcd.textContent = `${currentIndex + 1}. Sunset Drive - ${t.title}`;
+    timerEl.textContent = "00:00";
+    seekEl.value = 0;
+
+    document.querySelectorAll(".wa-track").forEach((el, i) => {
+      el.classList.toggle("active", i === currentIndex);
+    });
+
+    if (autoplay) {
+      ensureAudioGraph();
+      audio.play().catch(() => {});
+    }
+  }
+
+  function nextTrack() {
+    if (shuffle) {
+      let n = currentIndex;
+      while (n === currentIndex && tracks.length > 1) {
+        n = Math.floor(Math.random() * tracks.length);
+      }
+      loadTrack(n, true);
+    } else {
+      loadTrack(currentIndex + 1, true);
+    }
+  }
+
+  audio.addEventListener("ended", () => {
+    if (repeat) {
+      audio.currentTime = 0;
+      audio.play().catch(() => {});
+    } else {
+      nextTrack();
+    }
+  });
+
+  audio.addEventListener("timeupdate", () => {
+    timerEl.textContent = fmt(audio.currentTime);
+    if (audio.duration && isFinite(audio.duration)) {
+      seekEl.value = (audio.currentTime / audio.duration) * 100;
+    }
+  });
+
+  seekEl.addEventListener("input", () => {
+    if (audio.duration && isFinite(audio.duration)) {
+      audio.currentTime = (parseFloat(seekEl.value) / 100) * audio.duration;
+    }
+  });
+
+  document.getElementById("wa-volume").addEventListener("input", (e) => {
+    audio.volume = parseFloat(e.target.value);
+  });
+
+  document.getElementById("btn-play").addEventListener("click", () => {
+    ensureAudioGraph();
+    if (!audio.src) loadTrack(currentIndex, true);
+    else audio.play().catch(() => {});
+  });
+
+  document.getElementById("btn-pause").addEventListener("click", () => audio.pause());
+  document.getElementById("btn-stop").addEventListener("click", () => {
+    audio.pause();
+    audio.currentTime = 0;
+    timerEl.textContent = "00:00";
+    seekEl.value = 0;
+  });
+  document.getElementById("btn-prev").addEventListener("click", () => loadTrack(currentIndex - 1, true));
+  document.getElementById("btn-next").addEventListener("click", nextTrack);
+
+  document.getElementById("btn-shuffle").addEventListener("click", (e) => {
+    shuffle = !shuffle;
+    e.currentTarget.classList.toggle("active", shuffle);
+  });
+  document.getElementById("btn-repeat").addEventListener("click", (e) => {
+    repeat = !repeat;
+    e.currentTarget.classList.toggle("active", repeat);
+  });
+
+  // ── Visualizer Setup (Milkdrop + Bars + Wave, NO text overlay) ──
+  const mdCanvas = document.getElementById("vis-milkdrop");
+  const simpleCanvas = document.getElementById("vis-simple");
+  const miniCanvas = document.getElementById("mini-canvas");
+  const visScreen = document.getElementById("wa-vis-screen");
+  const visName = document.getElementById("wa-vis-name");
+  const presetDrawer = document.getElementById("wa-preset-drawer");
+  const mdControls = document.getElementById("wa-md-controls");
+
+  const sCtx = simpleCanvas.getContext("2d");
+  const mCtx = miniCanvas.getContext("2d");
+  const freqData = new Uint8Array(128);
+  const timeData = new Uint8Array(128);
+  const peaks = new Array(32).fill(0);
+
+  function resizeCanvases() {
+    const w = Math.max(100, visScreen.clientWidth);
+    const h = Math.max(100, visScreen.clientHeight);
+    mdCanvas.width = w;
+    mdCanvas.height = h;
+    simpleCanvas.width = w;
+    simpleCanvas.height = h;
+    if (visualizer) visualizer.setRendererSize(w, h);
+  }
+
+  function initMilkdrop() {
+    if (milkdropReady) return;
+    try {
+      const bc = window.butterchurn?.default || window.butterchurn;
+      const bp = window.butterchurnPresets?.default || window.butterchurnPresets;
+      if (!bc || !bp) throw new Error("Butterchurn not loaded");
+
+      const presets = bp.getPresets();
+      presetEntries = Object.entries(presets);
+      if (!presetEntries.length) throw new Error("No presets");
+
+      resizeCanvases();
+      visualizer = bc.createVisualizer(audioCtx, mdCanvas, {
+        width: mdCanvas.width,
+        height: mdCanvas.height,
+        pixelRatio: window.devicePixelRatio || 1,
+      });
+      visualizer.connectAudio(analyser);
+
+      presetIndex = Math.floor(Math.random() * presetEntries.length);
+      loadPreset(presetIndex, 0.0);
+      buildPresetDrawer();
+      milkdropReady = true;
+    } catch (err) {
+      visName.textContent = "Bars Mode";
+      setVisMode("spectrum");
+    }
+  }
+
+  function buildPresetDrawer() {
+    presetDrawer.innerHTML = "";
+    presetEntries.forEach(([name], i) => {
+      const el = document.createElement("div");
+      el.className = "wa-preset-item" + (i === presetIndex ? " active" : "");
+      el.textContent = name;
+      el.addEventListener("click", () => {
+        loadPreset(i, 1.5);
+        presetDrawer.classList.remove("open");
+      });
+      presetDrawer.appendChild(el);
+    });
+  }
+
+  function loadPreset(index, blend = 1.5) {
+    if (!visualizer || !presetEntries.length) return;
+    presetIndex = (index + presetEntries.length) % presetEntries.length;
+    const [name, preset] = presetEntries[presetIndex];
+    visualizer.loadPreset(preset, blend); // NOTE: NO launchSongTitleAnim() = zero text overlay!
+    visName.textContent = name;
+    document.querySelectorAll(".wa-preset-item").forEach((el, i) => {
+      el.classList.toggle("active", i === presetIndex);
+    });
+  }
+
+  function setVisMode(mode) {
+    visMode = mode;
+    document.querySelectorAll("[data-mode]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.mode === mode);
+    });
+    const isMd = mode === "milkdrop";
+    mdCanvas.style.display = isMd ? "block" : "none";
+    simpleCanvas.style.display = isMd ? "none" : "block";
+    document.getElementById("md-prev").style.display = isMd ? "" : "none";
+    document.getElementById("md-list").style.display = isMd ? "" : "none";
+    document.getElementById("md-next").style.display = isMd ? "" : "none";
+    presetDrawer.classList.remove("open");
+    if (isMd) {
+      visName.textContent = presetEntries[presetIndex]?.[0] || "Milkdrop Ready";
+    } else {
+      visName.textContent = mode === "spectrum" ? "Spectrum Analyzer" : "Oscilloscope";
+    }
+  }
+
+  document.querySelectorAll("[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => setVisMode(btn.dataset.mode));
+  });
+  document.getElementById("md-prev").addEventListener("click", () => loadPreset(presetIndex - 1));
+  document.getElementById("md-next").addEventListener("click", () => loadPreset(presetIndex + 1));
+  document.getElementById("md-list").addEventListener("click", () => {
+    if (milkdropReady) presetDrawer.classList.toggle("open");
+  });
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      visScreen.requestFullscreen?.().then(resizeCanvases).catch(() => {});
+    } else {
+      document.exitFullscreen?.().then(resizeCanvases).catch(() => {});
+    }
+  }
+  document.getElementById("vis-fs").addEventListener("click", toggleFullscreen);
+  visScreen.addEventListener("dblclick", (e) => {
+    if (!presetDrawer.contains(e.target)) toggleFullscreen();
+  });
+
+  // Main Animation Loop
+  function draw() {
+    requestAnimationFrame(draw);
+
+    if (analyser) {
+      analyser.getByteFrequencyData(freqData);
+      analyser.getByteTimeDomainData(timeData);
+    }
+
+    // Mini scope inside Audio Player
+    mCtx.fillStyle = "#000";
+    mCtx.fillRect(0, 0, miniCanvas.width, miniCanvas.height);
+    const miniBars = 14;
+    for (let i = 0; i < miniBars; i++) {
+      const val = analyser ? freqData[i * 4] / 255 : 0;
+      const bh = Math.round(val * 26);
+      const x = 3 + i * 5;
+      mCtx.fillStyle = val > 0.78 ? "#ff3b3b" : val > 0.45 ? "#ffd400" : "#1bff1b";
+      mCtx.fillRect(x, 38 - bh, 3, bh);
+    }
+
+    // Main Visualizer
+    if (visMode === "milkdrop") {
+      if (visualizer && milkdropReady) visualizer.render();
+    } else if (visMode === "spectrum") {
+      const w = simpleCanvas.width;
+      const h = simpleCanvas.height;
+      sCtx.fillStyle = "#000";
+      sCtx.fillRect(0, 0, w, h);
+
+      const barCount = 32;
+      const gap = 4;
+      const barW = (w - gap * (barCount + 1)) / barCount;
+      for (let i = 0; i < barCount; i++) {
+        const val = analyser ? freqData[Math.floor(i * 2.2)] / 255 : 0;
+        const barH = val * (h - 24);
+        if (barH > peaks[i]) peaks[i] = barH;
+        else peaks[i] = Math.max(0, peaks[i] - 1.8);
+
+        const x = gap + i * (barW + gap);
+        const segH = 6;
+        const segGap = 2;
+        const segs = Math.floor(barH / (segH + segGap));
+        for (let s = 0; s < segs; s++) {
+          const y = h - 10 - (s + 1) * (segH + segGap);
+          const pct = y / h;
+          sCtx.fillStyle = pct < 0.28 ? "#ff3b3b" : pct < 0.52 ? "#ffd400" : "#1bff1b";
+          sCtx.fillRect(x, y, barW, segH);
+        }
+        // Peak dot
+        sCtx.fillStyle = "#fff";
+        sCtx.fillRect(x, h - 12 - peaks[i], barW, 2);
+      }
+    } else if (visMode === "wave") {
+      const w = simpleCanvas.width;
+      const h = simpleCanvas.height;
+      sCtx.fillStyle = "rgba(0, 0, 0, 0.35)";
+      sCtx.fillRect(0, 0, w, h);
+      sCtx.strokeStyle = "#1bff1b";
+      sCtx.lineWidth = 2.5;
+      sCtx.beginPath();
+      const slice = w / timeData.length;
+      for (let i = 0; i < timeData.length; i++) {
+        const v = analyser ? timeData[i] / 128.0 : 1.0;
+        const y = (v * h) / 2;
+        if (i === 0) sCtx.moveTo(0, y);
+        else sCtx.lineTo(i * slice, y);
+      }
+      sCtx.stroke();
+    }
+  }
+
+  // Exact same centering math as video.html (890 x 464 total)
+  const mainWin = document.getElementById("wa-main-window");
+  const eqWin = document.getElementById("wa-eq-window");
+  const plWin = document.getElementById("wa-playlist-window");
+  const visWin = document.getElementById("wa-vis-window");
+
+  function positionWindows() {
+    if (window.innerWidth <= 768) {
+      resizeCanvases();
+      return;
+    }
+    const isZoomed = window.innerWidth >= 1260 && window.innerHeight >= 760;
+    const z = isZoomed ? 1.35 : 1;
+    const sw = window.innerWidth / z;
+    const sh = window.innerHeight / z;
+
+    const startX = Math.max(12, Math.round((sw - 890) / 2));
+    const startY = Math.max(52, Math.round((sh - 464) / 2));
+
+    mainWin.style.left = startX + "px";
+    mainWin.style.top = startY + "px";
+    eqWin.style.left = startX + "px";
+    eqWin.style.top = (startY + 116) + "px";
+    plWin.style.left = startX + "px";
+    plWin.style.top = (startY + 232) + "px";
+    visWin.style.left = (startX + 275) + "px";
+    visWin.style.top = startY + "px";
+    resizeCanvases();
+  }
+
+  // Draggable title bars
+  let topZ = 3;
+  function makeDraggable(win) {
+    const bar = win.querySelector(".wa-titlebar");
+    let offsetX = 0, offsetY = 0, dragging = false;
+
+    bar.addEventListener("pointerdown", (e) => {
+      if (window.innerWidth <= 768) return;
+      dragging = true;
+      win.style.zIndex = ++topZ;
+      const rect = win.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      bar.setPointerCapture(e.pointerId);
+    });
+
+    bar.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const isZoomed = window.innerWidth >= 1260 && window.innerHeight >= 760;
+      const z = isZoomed ? 1.35 : 1;
+      const x = Math.max(0, Math.min(window.innerWidth / z - 60, (e.clientX - offsetX) / z));
+      const y = Math.max(0, Math.min(window.innerHeight / z - 30, (e.clientY - offsetY) / z));
+      win.style.left = x + "px";
+      win.style.top = y + "px";
+    });
+
+    bar.addEventListener("pointerup", () => { dragging = false; });
+    win.addEventListener("pointerdown", () => {
+      if (window.innerWidth > 768) win.style.zIndex = ++topZ;
+    });
+  }
+
+  [mainWin, eqWin, plWin, visWin].forEach(makeDraggable);
+  renderPlaylist();
+  loadTrack(0, false);
+  positionWindows();
+  window.addEventListener("resize", positionWindows);
+  requestAnimationFrame(draw);
 </script>
 </body>
 </html>
