@@ -18,48 +18,6 @@
     box-sizing: border-box;
   }
 
-  /* Classic desktop album icons along the left side */
-  .album-icons {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    width: 96px;
-  }
-
-  .album-icon {
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 6px 4px;
-    cursor: pointer;
-    text-align: center;
-    color: white;
-    font-family: inherit;
-    font-size: 11px;
-    line-height: 1.25;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
-
-  .album-icon img {
-    width: 68px;
-    height: 68px;
-    object-fit: cover;
-    border-radius: 4px;
-    border: 2px solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-    display: block;
-    margin: 0 auto 6px;
-  }
-
-  .album-icon:hover,
-  .album-icon.active {
-    background: rgba(0, 0, 128, 0.38);
-    border-color: rgba(255, 255, 255, 0.65);
-  }
-
   #webamp-app {
     position: absolute;
     inset: 0;
@@ -71,13 +29,6 @@
     .winamp-stage {
       min-height: auto;
       padding: 12px 10px 24px;
-    }
-    .album-icons {
-      flex-direction: row;
-      justify-content: center;
-      flex-wrap: wrap;
-      width: 100%;
-      margin-bottom: 16px;
     }
     #webamp-app {
       position: relative;
@@ -99,26 +50,6 @@
 </nav>
 
 <main class="winamp-stage">
-  <!-- Album cover icons (click to load that release into Winamp) -->
-  <div class="album-icons" id="album-icons">
-    <button class="album-icon active" data-album="album1" title="Load Album 1 into Winamp">
-      <img src="images/album1.jpg" alt="Dog Days">
-      <span>Dog Days</span>
-    </button>
-    <button class="album-icon" data-album="album2" title="Load Album 2 into Winamp">
-      <img src="images/album2.jpg" alt="Eclipse">
-      <span>Eclipse</span>
-    </button>
-    <button class="album-icon" data-album="album3" title="Load Album 3 into Winamp">
-      <img src="images/album3.jpg" alt="Live at the K">
-      <span>Live at the K</span>
-    </button>
-    <button class="album-icon" data-album="album4" title="Load Album 4 into Winamp">
-      <img src="images/album4.jpg" alt="Singles">
-      <span>Singles</span>
-    </button>
-  </div>
-
   <!-- Full-page Webamp + Milkdrop mount -->
   <div id="webamp-app"></div>
 </main>
@@ -126,36 +57,107 @@
 <script type="module">
   import Webamp from "https://unpkg.com/webamp@^2/butterchurn";
 
-  // Swap these MP3 paths to match your real audio/ filenames
-  const albums = {
-    album1: [
-      { metaData: { artist: "Sunset Drive", title: "What People Do" }, url: "audio/what-people-do.mp3" },
-      { metaData: { artist: "Sunset Drive", title: "Lost My Left Eye" }, url: "audio/lost-my-left-eye.mp3" },
-      { metaData: { artist: "Sunset Drive", title: "Something to Say" }, url: "audio/something-to-say.mp3" },
-    ],
-    album2: [
-      { metaData: { artist: "Sunset Drive", title: "Road Trip (Eclipse Live)" }, url: "audio/road-trip.mp3" },
-      { metaData: { artist: "Sunset Drive", title: "New Morning Problems (Live)" }, url: "audio/new-morning-problems.mp3" },
-    ],
-    album3: [
-      { metaData: { artist: "Sunset Drive", title: "The Chicken (Live at the K)" }, url: "audio/the-chicken.mp3" },
-      { metaData: { artist: "Sunset Drive", title: "Fire on the Mountain (Live)" }, url: "audio/fire-on-the-mountain.mp3" },
-    ],
-    album4: [
-      { metaData: { artist: "Sunset Drive", title: "Denver Train (Live)" }, url: "audio/denver-train.mp3" },
-      { metaData: { artist: "Sunset Drive", title: "Dusk to Dawn" }, url: "audio/dusk-to-dawn.mp3" },
-    ],
-  };
-
   const container = document.getElementById("webamp-app");
   const isMobile = window.innerWidth < 768;
 
   // Position Winamp stack + wide Milkdrop side-by-side on desktop
-  const centerX = isMobile ? Math.max(0, (window.innerWidth - 275) / 2) : Math.max(120, Math.round((window.innerWidth - 780) / 2));
+  const centerX = isMobile
+    ? Math.max(0, Math.round((window.innerWidth - 275) / 2))
+    : Math.max(20, Math.round((window.innerWidth - 780) / 2));
   const topY = isMobile ? 0 : 40;
 
   const webamp = new Webamp({
-    initialTracks: albums.album1,
+    initialTracks: [
+      // Dog Days (2025)
+      {
+        metaData: { artist: "Sunset Drive", title: "Dog Days" },
+        url: "https://archive.org/download/sunset-drive-music/DogDays_3UP%20MASTERED.m4a",
+        duration: 280,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Lost My Left Eye" },
+        url: "https://archive.org/download/sunset-drive-music/LostMyLeftEye_Final%20MASTERED.m4a",
+        duration: 266,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Road Trip" },
+        url: "https://archive.org/download/sunset-drive-music/RoadTrip_Final%20MASTERED.m4a",
+        duration: 490,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "New Morning Problems" },
+        url: "https://archive.org/download/sunset-drive-music/NewMorningProblems_Final%20MASTERED.m4a",
+        duration: 553,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "What People Do" },
+        url: "https://archive.org/download/sunset-drive-music/ALT%20WhatPeopleDo_3UP%20MASTERED%20FLATTER.mp3",
+        duration: 255,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Something to Say" },
+        url: "https://archive.org/download/sunset-drive-music/SomethingToSay_Final%20MASTERED.m4a",
+        duration: 574,
+      },
+
+      // Live at the K (2026)
+      {
+        metaData: { artist: "Sunset Drive", title: "Fire on the Mountain (Live)" },
+        url: "https://archive.org/download/sunset-drive-music/260130%20Fire%20On%20The%20Mountain%203.1.mp3",
+        duration: 742,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "New Morning Problems (Live)" },
+        url: "https://archive.org/download/sunset-drive-music/260122%20New%20Morning%20Problems%20Mix%203.mp3",
+        duration: 263,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Ain't No Sunshine (Live)" },
+        url: "https://archive.org/download/sunset-drive-music/260122%20Ain_t%20No%20Sunshine%20Mix%203.mp3",
+        duration: 222,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Road Trip (Live)" },
+        url: "https://archive.org/download/sunset-drive-music/260130%20Road%20Trip%203.1.mp3",
+        duration: 508,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "The Chicken (Live)" },
+        url: "https://archive.org/download/sunset-drive-music/260122%20The%20Chicken%203.1%20.mp3",
+        duration: 496,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Denver Train (Live)" },
+        url: "https://archive.org/download/sunset-drive-music/251226%20Denver%20Train%20-%20Mix%2010.mp3",
+        duration: 547,
+      },
+
+      // Eclipse & Singles
+      {
+        metaData: { artist: "Sunset Drive", title: "New Morning Problems (Eclipse)" },
+        url: "https://archive.org/download/sunset-drive-music/%5Beclipse%5D%20NMP%20Master.mp3",
+        duration: 506,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Road Trip (Eclipse)" },
+        url: "https://archive.org/download/sunset-drive-music/%5Beclipse%5D%20RT%20Master.mp3",
+        duration: 492,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "California" },
+        url: "https://archive.org/download/sunset-drive-music/california%20mix.mp3",
+        duration: 327,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Ground Control" },
+        url: "https://archive.org/download/sunset-drive-music/Ground%20control%20Master.mp3",
+        duration: 296,
+      },
+      {
+        metaData: { artist: "Sunset Drive", title: "Dusk to Dawn (Instrumental)" },
+        url: "https://archive.org/download/sunset-drive-music/dusk%20to%20dawn(instrumental).mp3",
+      },
+    ],
     __initialWindowLayout: {
       main:      { position: { x: centerX, y: topY } },
       equalizer: { position: { x: centerX, y: topY + 116 } },
@@ -168,22 +170,6 @@
   });
 
   await webamp.renderInto(container);
-
-  // Wire desktop album icons to swap playlists in Winamp
-  document.querySelectorAll(".album-icon").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.album;
-      if (!albums[key]) return;
-      document.querySelectorAll(".album-icon").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (typeof webamp.setTracksToPlay === "function") {
-        webamp.setTracksToPlay(albums[key]);
-      } else if (typeof webamp.setTracks === "function") {
-        webamp.setTracks(albums[key]);
-        webamp.play();
-      }
-    });
-  });
 </script>
 
 <footer class="site-footer">
