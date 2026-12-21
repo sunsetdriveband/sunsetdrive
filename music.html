@@ -8,39 +8,80 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
 <style>
-  /* Full-page Winamp desktop stage */
-  .winamp-stage {
-    position: relative;
-    width: 100%;
-    min-height: 78vh;
-    margin: 20px auto 0;
-    padding: 18px 20px 30px;
-    box-sizing: border-box;
-    overflow: hidden;
+  html, body {
+    height: 100%;
+    margin: 0;
   }
 
+  /* Lock scrolling on desktop for a full-screen Winamp desktop */
+  @media (min-width: 769px) {
+    html, body {
+      overflow: hidden;
+    }
+  }
+
+  /* Keep navbar clickable above the full-screen drag area */
+  .navbar {
+    position: relative;
+    z-index: 100;
+  }
+
+  /* Full-viewport drag layer so windows never clip */
   #webamp-app {
-    position: absolute;
+    position: fixed;
     inset: 0;
+    z-index: 1;
     width: 100%;
     height: 100%;
   }
 
-  /* Scale the whole player up cleanly on desktop */
-  @media (min-width: 1120px) {
+  /* Scale the whole player up cleanly on wide desktop monitors */
+  @media (min-width: 1260px) and (min-height: 760px) {
     #webamp-app {
-      zoom: 1.15;
+      zoom: 1.35;
     }
   }
 
+  .winamp-hint {
+    position: fixed;
+    bottom: 14px;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    pointer-events: none;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+    margin: 0;
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  }
+
+  .winamp-hint kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-size: 11px;
+    font-family: inherit;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 4px;
+  }
+
   @media (max-width: 768px) {
-    .winamp-stage {
-      min-height: auto;
-      padding: 12px 10px 24px;
+    html, body {
+      overflow-y: auto;
     }
     #webamp-app {
       position: relative;
-      min-height: 680px;
+      height: 680px;
+      margin-top: 10px;
+    }
+    .winamp-hint {
+      position: relative;
+      bottom: auto;
+      padding: 8px 12px 24px;
+      font-size: 12px;
     }
   }
 </style>
@@ -57,24 +98,30 @@
   </div>
 </nav>
 
-<main class="winamp-stage">
-  <!-- Full-page Webamp + Milkdrop mount -->
-  <div id="webamp-app"></div>
-</main>
+<div id="webamp-app"></div>
+
+<p class="winamp-hint">
+  Click the visualizer and press <kbd>L</kbd> to switch visuals • Double-click for fullscreen
+</p>
 
 <script type="module">
   import Webamp from "https://unpkg.com/webamp@^2/butterchurn";
 
   const container = document.getElementById("webamp-app");
   const isMobile = window.innerWidth < 768;
-  const zoomFactor = window.innerWidth >= 1120 ? 1.15 : 1;
+  const isZoomed = window.innerWidth >= 1260 && window.innerHeight >= 760;
+  const zoomFactor = isZoomed ? 1.35 : 1;
+
   const stageWidth = window.innerWidth / zoomFactor;
+  const stageHeight = window.innerHeight / zoomFactor;
 
   // Desktop total width = 275 (Winamp) + 615 (wider Milkdrop) = 890
   const centerX = isMobile
     ? Math.max(0, Math.round((stageWidth - 275) / 2))
-    : Math.max(16, Math.round((stageWidth - 890) / 2));
-  const topY = isMobile ? 0 : 40;
+    : Math.max(12, Math.round((stageWidth - 890) / 2));
+  const topY = isMobile
+    ? 0
+    : Math.max(52, Math.round((stageHeight - 464) / 2));
 
   const webamp = new Webamp({
     initialTracks: [
@@ -181,41 +228,5 @@
 
   await webamp.renderInto(container);
 </script>
-
-<footer class="site-footer">
-  <div class="footer-content">
-    <h3>Join the Email List</h3>
-    <p>Get updates on shows, new music, and more.</p>
-
-    <form name="email-list" method="POST" data-netlify="true" class="email-form">
-      <input type="hidden" name="form-name" value="email-list" />
-      <input type="email" name="email" placeholder="Enter your email" required>
-      <button type="submit">Join</button>
-    </form>
-
-    <div id="email-popup" class="form-popup">
-      <p>You’re on the list!</p>
-    </div>
-
-    <div class="socials">
-      <a href="https://www.facebook.com/profile.php?id=100068593279966" target="_blank" rel="noopener noreferrer">
-        <img src="facebook.svg" alt="Facebook">
-      </a>
-      <a href="https://instagram.com/sunsetdrivve?igshid=YmMyMTA2M2Y=" target="_blank" rel="noopener noreferrer">
-        <img src="instagram.svg" alt="Instagram">
-      </a>
-      <a href="https://www.youtube.com/channel/UCND11zJvUIkS30PATDTd6FA" target="_blank" rel="noopener noreferrer">
-        <img src="youtube.svg" alt="YouTube">
-      </a>
-      <a href="https://www.tiktok.com/@sunset.drivve" target="_blank" rel="noopener noreferrer">
-        <img src="tiktok.svg" alt="TikTok">
-      </a>
-    </div>
-
-    <p class="footer-note">© 2026 Sunset Drive</p>
-  </div>
-</footer>
-
-<script src="script.js"></script>
 </body>
 </html>
