@@ -7,9 +7,281 @@
 <link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  /* Lock scrolling on desktop for the full-screen Winamp vibe */
+  @media (min-width: 769px) {
+    html, body {
+      overflow: hidden;
+    }
+  }
+
+  .navbar {
+    position: relative;
+    z-index: 100;
+  }
+
+  /* Full-screen drag layer */
+  #winamp-video-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Classic Winamp window chrome */
+  .wa-window {
+    position: absolute;
+    background: #232536;
+    border-top: 2px solid #6b7294;
+    border-left: 2px solid #6b7294;
+    border-right: 2px solid #12131c;
+    border-bottom: 2px solid #12131c;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  .wa-window.dragging iframe {
+    pointer-events: none;
+  }
+
+  .wa-titlebar {
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 8px;
+    cursor: grab;
+    background: linear-gradient(to bottom, #3b405c 0%, #232638 50%, #191b29 100%);
+    border-bottom: 1px solid #0e0f17;
+    position: relative;
+  }
+
+  .wa-titlebar:active {
+    cursor: grabbing;
+  }
+
+  .wa-title-bars {
+    flex: 1;
+    height: 10px;
+    background: repeating-linear-gradient(
+      to bottom,
+      #8b7a3d 0px,
+      #8b7a3d 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.85;
+  }
+
+  .wa-title-text {
+    font-family: 'MS PGothic', Verdana, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #e6e8f2;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Main Video Player Window */
+  #wa-video-window {
+    width: 660px;
+    z-index: 2;
+  }
+
+  .wa-video-screen {
+    margin: 6px;
+    background: #000;
+    border-top: 2px solid #0e0f17;
+    border-left: 2px solid #0e0f17;
+    border-right: 2px solid #5a6180;
+    border-bottom: 2px solid #5a6180;
+    position: relative;
+    padding-bottom: 56.25%;
+  }
+
+  .wa-video-screen iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* Bottom LCD + transport bar */
+  .wa-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px 6px;
+  }
+
+  .wa-lcd {
+    flex: 1;
+    min-width: 0;
+    background: #000;
+    border-top: 1px solid #0e0f17;
+    border-left: 1px solid #0e0f17;
+    border-right: 1px solid #5a6180;
+    border-bottom: 1px solid #5a6180;
+    padding: 5px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #00e600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wa-btn-group {
+    display: flex;
+    gap: 3px;
+  }
+
+  .wa-btn {
+    background: linear-gradient(to bottom, #c5c9d8 0%, #8f95ab 100%);
+    color: #111;
+    border-top: 1px solid #eef0f7;
+    border-left: 1px solid #eef0f7;
+    border-right: 1px solid #2b2f42;
+    border-bottom: 1px solid #2b2f42;
+    font-family: 'MS PGothic', Verdana, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 5px 9px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .wa-btn:active {
+    border-top: 1px solid #2b2f42;
+    border-left: 1px solid #2b2f42;
+    border-right: 1px solid #eef0f7;
+    border-bottom: 1px solid #eef0f7;
+  }
+
+  /* Playlist Window */
+  #wa-playlist-window {
+    width: 310px;
+    z-index: 2;
+  }
+
+  .wa-playlist-body {
+    margin: 6px;
+    background: #000;
+    border-top: 2px solid #0e0f17;
+    border-left: 2px solid #0e0f17;
+    border-right: 2px solid #5a6180;
+    border-bottom: 2px solid #5a6180;
+    height: 368px;
+    overflow-y: auto;
+    padding: 3px 0;
+  }
+
+  .wa-playlist-body::-webkit-scrollbar {
+    width: 10px;
+    background: #1b1d2b;
+  }
+
+  .wa-playlist-body::-webkit-scrollbar-thumb {
+    background: linear-gradient(to right, #9aa0b8, #6c728c);
+    border: 1px solid #141621;
+  }
+
+  .wa-track {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    color: #00e600;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+
+  .wa-track:hover {
+    background: rgba(0, 0, 200, 0.35);
+    color: #fff;
+  }
+
+  .wa-track.active {
+    background: #0000c6;
+    color: #fff;
+  }
+
+  .wa-track-num {
+    opacity: 0.85;
+    flex-shrink: 0;
+  }
+
+  .wa-track-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wa-playlist-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #00e600;
+  }
+
+  /* Mobile layout */
+  @media (max-width: 768px) {
+    html, body {
+      overflow-y: auto;
+    }
+
+    #winamp-video-stage {
+      position: relative;
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 12px 32px;
+      box-sizing: border-box;
+    }
+
+    .wa-window {
+      position: relative !important;
+      left: auto !important;
+      top: auto !important;
+    }
+
+    #wa-video-window,
+    #wa-playlist-window {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .wa-titlebar {
+      cursor: default;
+    }
+
+    .wa-playlist-body {
+      height: auto;
+      max-height: 300px;
+    }
+  }
+</style>
 </head>
 <body>
-  <nav class="navbar">
+
+<nav class="navbar">
   <div class="nav-links">
     <a href="index.html">Home</a>
     <a href="about.html">About</a>
@@ -19,101 +291,153 @@
   </div>
 </nav>
 
-<section class="video-grid-section">
-  <div class="video-grid">
-
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/JZQtSRnp1XA?si=7gjN57lmL5Z8_4pu" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+<div id="winamp-video-stage">
+  <!-- Main Video Window -->
+  <div class="wa-window" id="wa-video-window">
+    <div class="wa-titlebar">
+      <div class="wa-title-bars"></div>
+      <span class="wa-title-text">Winamp Video</span>
+      <div class="wa-title-bars"></div>
     </div>
-
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/r2KEwZ2GU_c?si=1QuyfbOJzRowqj4M" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="wa-video-screen">
+      <iframe
+        id="wa-iframe"
+        src="https://www.youtube.com/embed/JZQtSRnp1XA?rel=0"
+        title="Sunset Drive Video Player"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen>
+      </iframe>
     </div>
-
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/Ga2hfP6nrB4?si=6azn2IzBKlMq60xi" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <div class="wa-controls">
+      <div class="wa-btn-group">
+        <button class="wa-btn" id="wa-prev" title="Previous video">«</button>
+        <button class="wa-btn" id="wa-next" title="Next video">»</button>
+      </div>
+      <div class="wa-lcd" id="wa-lcd">1. Denver Train (Live at Kent State)</div>
+      <a class="wa-btn" id="wa-yt-link" href="https://www.youtube.com/watch?v=JZQtSRnp1XA" target="_blank" rel="noopener noreferrer" title="Open on YouTube">YT</a>
     </div>
-    
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/MHjmV6ulmUo?si=NBXYAZu1sGOM934q" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-    
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/bDRO14SJqtc?si=pbPknB3gCrPe_HWN" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-    
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/qEJ9aY1gndg?si=ZHvlCFOJsxJfKVyw" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-    
-    
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/Waruso8RFJE?si=I8ONGDX_zV4RZE8U" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/I9hugAjCx0w?si=LKxa5eqmk6U1DGdn" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-
-
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/7svD9glARQk?si=hPg_rbIDGvPVmbTN" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/HDy_StOD9E0?si=Av_uvc9cVUD-UljX" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-    
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/_mm3fdjqGYc?si=j14zsXb_U_Z3PAlu" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-
-    <div class="video-item">
-      <iframe width="560" height="315" src="https://www.youtube.com/embed/8VWJXbSw0SA?si=9wbTd71Y52MWI25W" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-    </div>
-    
   </div>
-</section>
 
-<footer class="site-footer">
-  <div class="footer-content">
-    <h3>Join the Email List</h3>
-    <p>Get updates on shows, new music, and more.</p>
-
-    <form name="email-list" method="POST" data-netlify="true" class="email-form">
-  <input type="hidden" name="form-name" value="email-list" />
-
-  <input type="email" name="email" placeholder="Enter your email" required>
-  <button type="submit">Join</button>
-</form>
-
-    <div id="email-popup" class="form-popup">
-  <p>You’re on the list!</p>
-</div>
-    
-    <div class="socials">
-  <a href="https://www.facebook.com/profile.php?id=100068593279966" target="_blank" rel="noopener noreferrer">
-    <img src="facebook.svg" alt="Facebook">
-  </a>
-
-  <a href="https://instagram.com/sunsetdrivve?igshid=YmMyMTA2M2Y=" target="_blank" rel="noopener noreferrer">
-    <img src="instagram.svg" alt="Instagram">
-  </a>
-
-  <a href="https://www.youtube.com/channel/UCND11zJvUIkS30PATDTd6FA" target="_blank" rel="noopener noreferrer">
-    <img src="youtube.svg" alt="YouTube">
-  </a>
-
-  <a href="https://www.tiktok.com/@sunset.drivve" target="_blank" rel="noopener noreferrer">
-    <img src="tiktok.svg" alt="TikTok">
-  </a>
+  <!-- Video Playlist Window -->
+  <div class="wa-window" id="wa-playlist-window">
+    <div class="wa-titlebar">
+      <div class="wa-title-bars"></div>
+      <span class="wa-title-text">Video Playlist</span>
+      <div class="wa-title-bars"></div>
+    </div>
+    <div class="wa-playlist-body" id="wa-playlist"></div>
+    <div class="wa-playlist-footer">
+      <span id="wa-count">12 VIDEOS</span>
+      <span>SUNSET DRIVE</span>
+    </div>
+  </div>
 </div>
 
-    <p class="footer-note">© 2026 Sunset Drive</p>
-  </div>
-</footer>
+<script>
+  const videos = [
+    { id: "JZQtSRnp1XA", title: "Denver Train (Live at Kent State)" },
+    { id: "r2KEwZ2GU_c", title: "Solar Eclipse Live Set (Medina, OH)" },
+    { id: "Ga2hfP6nrB4", title: "New Morning Problems (Live at Post Genre)" },
+    { id: "MHjmV6ulmUo", title: "What People Do (Official Video)" },
+    { id: "bDRO14SJqtc", title: "Grateful Dead Set 1 (Live in Orrville)" },
+    { id: "qEJ9aY1gndg", title: "Grateful Dead Set 2 (Live in Orrville)" },
+    { id: "Waruso8RFJE", title: "Dog Days (Official Visualizer)" },
+    { id: "I9hugAjCx0w", title: "Lost My Left Eye (Official Visualizer)" },
+    { id: "7svD9glARQk", title: "Road Trip (Official Visualizer)" },
+    { id: "HDy_StOD9E0", title: "New Morning Problems (Official Visualizer)" },
+    { id: "_mm3fdjqGYc", title: "What People Do (Official Visualizer)" },
+    { id: "8VWJXbSw0SA", title: "Something to Say (Official Visualizer)" },
+  ];
 
-<script src="script.js"></script>
-  
-  </body>
+  const iframe = document.getElementById("wa-iframe");
+  const lcd = document.getElementById("wa-lcd");
+  const ytLink = document.getElementById("wa-yt-link");
+  const playlistEl = document.getElementById("wa-playlist");
+  const videoWin = document.getElementById("wa-video-window");
+  const playlistWin = document.getElementById("wa-playlist-window");
+
+  let currentIndex = 0;
+
+  function loadVideo(index, autoplay = true) {
+    currentIndex = (index + videos.length) % videos.length;
+    const vid = videos[currentIndex];
+    iframe.src = `https://www.youtube.com/embed/${vid.id}?rel=0${autoplay ? "&autoplay=1" : ""}`;
+    lcd.textContent = `${currentIndex + 1}. ${vid.title}`;
+    ytLink.href = `https://www.youtube.com/watch?v=${vid.id}`;
+
+    document.querySelectorAll(".wa-track").forEach((el, i) => {
+      el.classList.toggle("active", i === currentIndex);
+    });
+  }
+
+  videos.forEach((vid, i) => {
+    const row = document.createElement("div");
+    row.className = "wa-track" + (i === 0 ? " active" : "");
+    row.innerHTML = `<span class="wa-track-num">${i + 1}.</span><span class="wa-track-title">${vid.title}</span>`;
+    row.addEventListener("click", () => loadVideo(i, true));
+    playlistEl.appendChild(row);
+  });
+
+  document.getElementById("wa-prev").addEventListener("click", () => loadVideo(currentIndex - 1, true));
+  document.getElementById("wa-next").addEventListener("click", () => loadVideo(currentIndex + 1, true));
+
+  // Center windows side-by-side on desktop
+  function positionWindows() {
+    if (window.innerWidth <= 768) return;
+    const gap = 8;
+    const vw = videoWin.offsetWidth;
+    const pw = playlistWin.offsetWidth;
+    const totalW = vw + gap + pw;
+    const startX = Math.max(12, Math.round((window.innerWidth - totalW) / 2));
+    const startY = Math.max(60, Math.round((window.innerHeight - videoWin.offsetHeight) / 2));
+
+    videoWin.style.left = startX + "px";
+    videoWin.style.top = startY + "px";
+    playlistWin.style.left = (startX + vw + gap) + "px";
+    playlistWin.style.top = startY + "px";
+  }
+
+  positionWindows();
+  window.addEventListener("resize", positionWindows);
+
+  // Draggable title bars on desktop
+  let topZ = 3;
+  function makeDraggable(win) {
+    const bar = win.querySelector(".wa-titlebar");
+    let offsetX = 0, offsetY = 0, dragging = false;
+
+    bar.addEventListener("pointerdown", (e) => {
+      if (window.innerWidth <= 768) return;
+      dragging = true;
+      win.classList.add("dragging");
+      win.style.zIndex = ++topZ;
+      const rect = win.getBoundingClientRect();
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+      bar.setPointerCapture(e.pointerId);
+    });
+
+    bar.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const x = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - offsetX));
+      const y = Math.max(0, Math.min(window.innerHeight - 30, e.clientY - offsetY));
+      win.style.left = x + "px";
+      win.style.top = y + "px";
+    });
+
+    bar.addEventListener("pointerup", () => {
+      dragging = false;
+      win.classList.remove("dragging");
+    });
+
+    win.addEventListener("pointerdown", () => {
+      if (window.innerWidth > 768) win.style.zIndex = ++topZ;
+    });
+  }
+
+  makeDraggable(videoWin);
+  makeDraggable(playlistWin);
+</script>
+</body>
 </html>
