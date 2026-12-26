@@ -44,19 +44,29 @@
   <textarea name="message" placeholder="Message" required></textarea>
 
   <button type="submit">Send</button>
-<form
-  action="https://buttondown.com/api/emails/embed-subscribe/sunsetdrive"
-  method="post"
-  class="email-form"
->
-  <input type="hidden" value="1" name="embed" />
-  <input type="email" name="email" placeholder="Enter your email" required />
-  <button type="submit">Subscribe</button>
+
 </form>
 
-    <div id="email-popup" class="form-popup">
-  <p>You’re on the list!</p>
+<div id="form-popup" class="form-popup">
+  <p>Thanks! We'll get back to you soon.</p>
 </div>
+
+<footer class="site-footer">
+  <div class="footer-content">
+    <h3>Join the Email List</h3>
+    <p>Get updates on shows, new music, and more.</p>
+
+    <form
+      action="https://buttondown.com/api/emails/embed-subscribe/sunsetdrive"
+      method="post"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="email-form"
+    >
+      <input type="hidden" value="1" name="embed" />
+      <input type="email" name="email" placeholder="Enter your email" required />
+      <button type="submit">Join</button>
+    </form>
     
     <div class="socials">
   <a href="https://www.facebook.com/profile.php?id=100068593279966" target="_blank" rel="noopener noreferrer">
