@@ -31,11 +31,16 @@
     <form
   action="https://buttondown.com/api/emails/embed-subscribe/sunsetdrive"
   method="post"
+  class="YOUR-OLD-FORM-CLASS"
 >
   <input type="hidden" value="1" name="embed" />
-  <label for="bd-email">Enter your email</label>
-  <input type="email" name="email" id="bd-email" required />
-  <button type="submit">Subscribe</button>
+  <input
+    type="email"
+    name="email"
+    placeholder="Enter your email"
+    required
+  />
+  <button type="submit">Join</button>
 </form>
 
     <div id="email-popup" class="form-popup">
