@@ -1,72 +1,76 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Sunset Drive - Store</title>
-<link rel="stylesheet" href="style.css">
-<link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+  <meta charset="UTF-8">
+  <title>Sunset Drive - Store</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+  <link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
   <nav class="navbar">
-  <div class="nav-links">
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="music.html">Music</a>
-    <a href="video.html">Video</a>
-    <a href="booking.html" class="cta">Booking</a>
-  </div>
-</nav>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="music.html">Music</a>
+      <a href="video.html">Video</a>
+      <a href="booking.html" class="cta">Booking</a>
+    </div>
+  </nav>
 
-<div class="coming-soon">
-  Coming Soon.....
-</div>
+  <main>
+    <div class="coming-soon">
+      Coming Soon.....
+    </div>
+  </main>
 
   <footer class="site-footer">
-  <div class="footer-content">
-    <h3>Join the Email List</h3>
-    <p>Get updates on shows, new music, and more.</p>
+    <div class="footer-content">
+      <div id="bd-toast" class="bd-backdrop" hidden>
+        <div class="bd-modal" role="dialog" aria-modal="true" aria-labelledby="bd-toast-title">
+          <button type="button" class="bd-close" aria-label="Close">&times;</button>
+          <h3 id="bd-toast-title">You're on the list!</h3>
+          <a href="https://buttondown.com/sunsetdrive/archive" target="_blank" rel="noopener noreferrer">
+            Newsletter archive — see past issues
+          </a>
+        </div>
+      </div>
 
-    <form
-  action="https://buttondown.com/api/emails/embed-subscribe/sunsetdrive"
-  method="post"
-  target="_blank"
-  rel="noopener noreferrer"
-  class="email-form"
->
-  <input type="hidden" value="1" name="embed" />
-  <input type="email" name="email" placeholder="Enter your email" required />
-  <button type="submit">Join</button>
-</form>
+      <h3>Join the Email List</h3>
+      <p>Get updates on shows, new music, and more.</p>
 
-    <div id="email-popup" class="form-popup">
-  <p>You’re on the list!</p>
-</div>
+      <iframe name="bd_iframe" id="bd_iframe" hidden></iframe>
 
-     <div class="socials">
-  <a href="https://www.facebook.com/profile.php?id=100068593279966" target="_blank" rel="noopener noreferrer">
-    <img src="facebook.svg" alt="Facebook">
-  </a>
+      <form
+        action="https://buttondown.com/api/emails/embed-subscribe/sunsetdrive"
+        method="post"
+        target="bd_iframe"
+        class="email-form"
+      >
+        <input type="hidden" name="embed" value="1">
+        <input type="email" name="email" placeholder="Enter your email" required>
+        <button type="submit">Join</button>
+      </form>
 
-  <a href="https://instagram.com/sunsetdrivve?igshid=YmMyMTA2M2Y=" target="_blank" rel="noopener noreferrer">
-    <img src="instagram.svg" alt="Instagram">
-  </a>
+      <div class="socials">
+        <a href="https://www.facebook.com/profile.php?id=100068593279966" target="_blank" rel="noopener noreferrer">
+          <img src="facebook.svg" alt="Facebook">
+        </a>
+        <a href="https://instagram.com/sunsetdrivve?igshid=YmMyMTA2M2Y=" target="_blank" rel="noopener noreferrer">
+          <img src="instagram.svg" alt="Instagram">
+        </a>
+        <a href="https://www.youtube.com/channel/UCND11zJvUIkS30PATDTd6FA" target="_blank" rel="noopener noreferrer">
+          <img src="youtube.svg" alt="YouTube">
+        </a>
+        <a href="https://www.tiktok.com/@sunset.drivve" target="_blank" rel="noopener noreferrer">
+          <img src="tiktok.svg" alt="TikTok">
+        </a>
+      </div>
 
-  <a href="https://www.youtube.com/channel/UCND11zJvUIkS30PATDTd6FA" target="_blank" rel="noopener noreferrer">
-    <img src="youtube.svg" alt="YouTube">
-  </a>
-
-  <a href="https://www.tiktok.com/@sunset.drivve" target="_blank" rel="noopener noreferrer">
-    <img src="tiktok.svg" alt="TikTok">
-  </a>
-</div>
-
-    <p class="footer-note">© 2026 Sunset Drive</p>
-  </div>
-</footer>
-
-<script src="script.js"></script>
-
-  </body>
+      <p class="footer-note">© 2026 Sunset Drive</p>
+    </div>
+  </footer>
+</body>
 </html>

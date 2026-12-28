@@ -1,127 +1,129 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Sunset Drive</title>
-<link rel="stylesheet" href="style.css">
-<link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+  <meta charset="UTF-8">
+  <title>Sunset Drive</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+  <link rel="icon" type="image/png" sizes="256x256" href="SD.gif">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  
- <header class="full">
-  <span>Sunset Drive</span>
-</header>
+  <header class="full">
+    <span>Sunset Drive</span>
+  </header>
 
-<nav class="navbar">
-  <div class="nav-links">
-    <a href="about.html">About</a>
-    <a href="music.html">Music</a>
-    <a href="video.html">Video</a>
-    <a href="store.html">Store</a>
-    <a href="booking.html" class="cta">Booking</a>
-  </div>
-</nav>
+  <nav class="navbar">
+    <div class="nav-links">
+      <a href="about.html">About</a>
+      <a href="music.html">Music</a>
+      <a href="video.html">Video</a>
+      <a href="store.html">Store</a>
+      <a href="booking.html" class="cta">Booking</a>
+    </div>
+  </nav>
 
-<section class="tour">
-  
-<div class="tour-row">
-  <div class="tour-date">
-    <strong>Jan 16, 2027</strong>
-    <span>Standing Rock Cultural Arts (Sunset Drive Quartet)</span>
-  </div>
-  <div class="tour-location">Kent, OH</div>
-  <div class="tour-action">
-    <button
-      onclick="openModal(this)"
-      data-date="Saturday, January 16, 2027"
-      data-venue="Standing Rock Cultural Arts (Sunset Drive Quartet)"
-      data-location="Kent, OH"
-      data-time="7:00–9:00 PM"
-      data-age="All Ages"
-      data-price="No Cover"
-      data-link="">
-      Details
-    </button>
-  </div>
-</div>
+  <main>
+    <section class="tour">
+      <div class="tour-row">
+        <div class="tour-date">
+          <strong>Jan 16, 2027</strong>
+          <span>Standing Rock Cultural Arts (Sunset Drive Quartet)</span>
+        </div>
+        <div class="tour-location">Kent, OH</div>
+        <div class="tour-action">
+          <button
+            type="button"
+            onclick="openModal(this)"
+            data-date="Saturday, January 16, 2027"
+            data-venue="Standing Rock Cultural Arts (Sunset Drive Quartet)"
+            data-location="Kent, OH"
+            data-time="7:00–9:00 PM"
+            data-age="All Ages"
+            data-price="No Cover"
+            data-link="">
+            Details
+          </button>
+        </div>
+      </div>
 
-  <div class="tour-row">
-  <div class="tour-date">
-    <strong>Jan 29, 2027</strong>
-    <span>Bethany College (w/ Wild Blue Yonder)</span>
-  </div>
-  <div class="tour-location">Bethany, WV</div>
-  <div class="tour-action">
-    <button
-      onclick="openModal(this)"
-      data-date="Friday, January 29, 2027"
-      data-venue="Bethany College (w/ Wild Blue Yonder)"
-      data-location="Bethany, WV"
-      data-time="TBA"
-      data-age="All Ages"
-      data-price="TBA"
-      data-link="">
-      Details
-    </button>
-  </div>
-</div>
-  <!-- Repeat for each show -->
-</section>
+      <div class="tour-row">
+        <div class="tour-date">
+          <strong>Jan 29, 2027</strong>
+          <span>Bethany College (w/ Wild Blue Yonder)</span>
+        </div>
+        <div class="tour-location">Bethany, WV</div>
+        <div class="tour-action">
+          <button
+            type="button"
+            onclick="openModal(this)"
+            data-date="Friday, January 29, 2027"
+            data-venue="Bethany College (w/ Wild Blue Yonder)"
+            data-location="Bethany, WV"
+            data-time="TBA"
+            data-age="All Ages"
+            data-price="TBA"
+            data-link="">
+            Details
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
 
-<footer class="site-footer">
+  <footer class="site-footer">
   <div class="footer-content">
+    <div id="bd-toast" class="bd-backdrop" hidden>
+      <div class="bd-modal" role="dialog" aria-modal="true" aria-labelledby="bd-toast-title">
+        <button type="button" class="bd-close" aria-label="Close">&times;</button>
+        <h3 id="bd-toast-title">You're on the list!</h3>
+        <a href="https://buttondown.com/sunsetdrive/archive" target="_blank" rel="noopener noreferrer">
+          Newsletter archive — see past issues
+        </a>
+      </div>
+    </div>
+
     <h3>Join the Email List</h3>
     <p>Get updates on shows, new music, and more.</p>
+
+    <iframe name="bd_iframe" id="bd_iframe" hidden></iframe>
 
     <form
       action="https://buttondown.com/api/emails/embed-subscribe/sunsetdrive"
       method="post"
-      target="_blank"
-      rel="noopener noreferrer"
+      target="bd_iframe"
       class="email-form"
     >
-      <input type="hidden" value="1" name="embed" />
-      <input type="email" name="email" placeholder="Enter your email" required />
+      <input type="hidden" name="embed" value="1">
+      <input type="email" name="email" placeholder="Enter your email" required>
       <button type="submit">Join</button>
     </form>
-
-    <div id="email-popup" class="form-popup">
-      <p>You’re on the list!</p>
-    </div>
 
     <div class="socials">
       <a href="https://www.facebook.com/profile.php?id=100068593279966" target="_blank" rel="noopener noreferrer">
         <img src="facebook.svg" alt="Facebook">
       </a>
-
       <a href="https://instagram.com/sunsetdrivve?igshid=YmMyMTA2M2Y=" target="_blank" rel="noopener noreferrer">
         <img src="instagram.svg" alt="Instagram">
       </a>
-
       <a href="https://www.youtube.com/channel/UCND11zJvUIkS30PATDTd6FA" target="_blank" rel="noopener noreferrer">
         <img src="youtube.svg" alt="YouTube">
       </a>
-
       <a href="https://www.tiktok.com/@sunset.drivve" target="_blank" rel="noopener noreferrer">
         <img src="tiktok.svg" alt="TikTok">
       </a>
     </div>
 
-    <p class="footer-note" style="text-align: center; width: 100%;">© 2026 Sunset Drive</p>
+    <p class="footer-note">© 2026 Sunset Drive</p>
   </div>
 </footer>
 
-<div id="ticketModal" class="modal">
-  <div class="modal-box">
-    <span class="close" onclick="closeModal()">✕</span>
-
-    <div id="modalContent"></div>
+  <div id="ticketModal" class="modal">
+    <div class="modal-box">
+      <button type="button" class="close" onclick="closeModal()" aria-label="Close">✕</button>
+      <div id="modalContent"></div>
+    </div>
   </div>
-</div>
-
-<script src="script.js" defer></script>
-
 </body>
 </html>
