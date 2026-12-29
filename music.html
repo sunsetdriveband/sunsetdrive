@@ -753,12 +753,12 @@
 <script>
   const tracks = [
     // Dog Days (2025)
-    { title: "Dog Days", url: "https://archive.org/download/sunset-drive-music/DogDays_3UP%20MASTERED.m4a", dur: 280 },
-    { title: "Lost My Left Eye", url: "https://archive.org/download/sunset-drive-music/LostMyLeftEye_Final%20MASTERED.m4a", dur: 266 },
-    { title: "Road Trip", url: "https://archive.org/download/sunset-drive-music/RoadTrip_Final%20MASTERED.m4a", dur: 490 },
-    { title: "New Morning Problems", url: "https://archive.org/download/sunset-drive-music/NewMorningProblems_Final%20MASTERED.m4a", dur: 553 },
+    { title: "Dog Days", url: "https://archive.org/download/sunset-drive-music/DogDays_3UP%20MASTERED.mp3", dur: 280 },
+    { title: "Lost My Left Eye", url: "https://archive.org/download/sunset-drive-music/LostMyLeftEye_Final%20MASTERED.mp3", dur: 266 },
+    { title: "Road Trip", url: "https://archive.org/download/sunset-drive-music/RoadTrip_Final%20MASTERED.mp3", dur: 490 },
+    { title: "New Morning Problems", url: "https://archive.org/download/sunset-drive-music/NewMorningProblems_Final%20MASTERED.mp3", dur: 553 },
     { title: "What People Do", url: "https://archive.org/download/sunset-drive-music/ALT%20WhatPeopleDo_3UP%20MASTERED%20FLATTER.mp3", dur: 255 },
-    { title: "Something to Say", url: "https://archive.org/download/sunset-drive-music/SomethingToSay_Final%20MASTERED.m4a", dur: 574 },
+    { title: "Something to Say", url: "https://archive.org/download/sunset-drive-music/SomethingToSay_Final%20MASTERED.mp3", dur: 574 },
     // Live at the K (2026)
     { title: "Fire on the Mountain (Live)", url: "https://archive.org/download/sunset-drive-music/260130%20Fire%20On%20The%20Mountain%203.1.mp3", dur: 742 },
     { title: "New Morning Problems (Live)", url: "https://archive.org/download/sunset-drive-music/260122%20New%20Morning%20Problems%20Mix%203.mp3", dur: 263 },
@@ -969,6 +969,9 @@
   audio.addEventListener("playing", showTrackTitle);
   audio.addEventListener("canplay", () => {
     if (!audio.paused) showTrackTitle();
+  });
+  audio.addEventListener("error", () => {
+    lcd.textContent = `ERR: ${tracks[currentIndex].title}`;
   });
 
   function nextTrack() {
@@ -1211,7 +1214,5 @@
   window.addEventListener("resize", positionWindows);
   requestAnimationFrame(draw);
 </script>
-</body>
-</html>
 </body>
 </html>
